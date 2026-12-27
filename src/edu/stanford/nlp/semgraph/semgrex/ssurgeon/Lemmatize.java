@@ -6,8 +6,8 @@ import edu.stanford.nlp.international.Language;
 import edu.stanford.nlp.ling.CoreAnnotations;
 import edu.stanford.nlp.ling.IndexedWord;
 import edu.stanford.nlp.process.Morphology;
-import edu.stanford.nlp.semgraph.SemanticGraph;
-import edu.stanford.nlp.semgraph.semgrex.SemgrexMatcher;
+import edu.stanford.nlp.semgraph.semgrex.SemgrexGraphs;
+import edu.stanford.nlp.semgraph.semgrex.SemgrexMatch;
 
 /**
  * Add the output of the English lemmatizer to the word in question.
@@ -18,12 +18,21 @@ import edu.stanford.nlp.semgraph.semgrex.SemgrexMatcher;
  * @author John Bauer
  */
 public class Lemmatize extends SsurgeonEdit {
+  /** The name of this operation in an Ssurgeon edit string */
   public static final String LABEL = "lemmatize";
 
   final String nodeName;
   final Morphology morphology;
   final Language language;
 
+  /**
+   * Creates a Lemmatize for the given node.
+   *
+   * @param nodeName the name of the node to lemmatize
+   * @param language the language of the graph; English, UniversalEnglish, or
+   *   Unknown (which is treated as English)
+   * @throws SsurgeonParseException if nodeName is null or the language is not supported
+   */
   public Lemmatize(String nodeName, Language language) {
     if (nodeName == null) {
       throw new SsurgeonParseException("Cannot make a Lemmatize with no nodeName");
@@ -51,7 +60,14 @@ public class Lemmatize extends SsurgeonEdit {
     return buf.toString();
   }
 
-  public boolean evaluate(SemanticGraph sg, SemgrexMatcher sm) {
+  /**
+   * Sets the lemma of the named word.
+   *<br>
+   * The graphs share their words, so the new lemma is seen in all of them,
+   * whichever graph the word was matched in.
+   */
+  @Override
+  public boolean evaluate(SemgrexGraphs graphs, SemgrexMatch sm) {
     IndexedWord word = sm.getNode(nodeName);
     if (word == null)
       return false;

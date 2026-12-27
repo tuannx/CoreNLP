@@ -2,7 +2,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>edu.stanford.nlp</groupId>
   <artifactId>stanford-corenlp</artifactId>
-  <version>4.6.0</version>
+  <version>4.6.1</version>
   <packaging>jar</packaging>
   <name>Stanford CoreNLP</name>
   <description>Stanford CoreNLP provides a set of natural language analysis tools which can take raw English language text input and give the base forms of words, their parts of speech, whether they are names of companies, people, etc., normalize dates, times, and numeric quantities, mark up the structure of sentences in terms of phrases and word dependencies, and indicate which noun phrases refer to the same entities. It provides the foundational building blocks for higher level text understanding applications.</description>
@@ -14,8 +14,8 @@
     </license>
   </licenses>
   <scm>
-    <url>https://nlp.stanford.edu/software/stanford-corenlp-4.6.0.zip</url>
-    <connection>https://nlp.stanford.edu/software/stanford-corenlp-4.6.0.zip</connection>
+    <url>https://nlp.stanford.edu/software/stanford-corenlp-4.6.1.zip</url>
+    <connection>https://nlp.stanford.edu/software/stanford-corenlp-4.6.1.zip</connection>
   </scm>
   <developers>
     <developer>
@@ -125,6 +125,21 @@
       <scope>test</scope>
     </dependency>
 
+    <!-- JUnit 5, with the Vintage engine to run the JUnit 3 and 4 tests -->
+    <dependency>
+      <groupId>org.junit.jupiter</groupId>
+      <artifactId>junit-jupiter</artifactId>
+      <version>5.14.5</version>
+      <scope>test</scope>
+    </dependency>
+
+    <dependency>
+      <groupId>org.junit.vintage</groupId>
+      <artifactId>junit-vintage-engine</artifactId>
+      <version>5.14.5</version>
+      <scope>test</scope>
+    </dependency>
+
     <dependency>
       <groupId>com.pholser</groupId>
       <artifactId>junit-quickcheck-core</artifactId>
@@ -190,7 +205,7 @@
             <configuration>
               <artifacts>
                 <artifact>
-                  <file>${project.basedir}/stanford-corenlp-4.6.0-models.jar</file>
+                  <file>${project.basedir}/stanford-corenlp-4.6.1-models.jar</file>
                   <type>jar</type>
                   <classifier>models</classifier>
                 </artifact>
@@ -205,6 +220,18 @@
         <version>3.8.1</version>
         <configuration>
             <release>11</release>
+        </configuration>
+      </plugin>
+      <plugin>
+        <!-- surefire 2.22+ is needed to run tests on the JUnit Platform -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>3.5.5</version>
+        <configuration>
+          <!-- the same tests as "ant test" -->
+          <includes>
+            <include>**/*Test.java</include>
+          </includes>
         </configuration>
       </plugin>
     </plugins>

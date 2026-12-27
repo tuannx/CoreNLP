@@ -67,8 +67,8 @@
  * treebank and iterating over the trees contained therein. It builds
  * a histogram of sentence lengths.<p>
  *
- * <blockqouote>
- *   <pre>
+ * <blockquote>
+ *   <pre>{@code
  * import java.util.Iterator;
  * import edu.stanford.nlp.trees.*;
  * import edu.stanford.nlp.io.NumberRangesFileFilter;
@@ -99,7 +99,7 @@
  *       Tree t = (Tree) it.next();
  *       numSents++;
  *       int len = t.yield().length();
- *       if (len &lt;= maxleng) {
+ *       if (len <= maxleng) {
  *         lengthCounts[len]++;
  *       }
  *     }
@@ -108,13 +108,13 @@
  *       System.out.print(args[1] + " ");
  *     }
  *     System.out.println("consists of " + numSents + " sentences");
- *     for (int i = 0; i &lt;= maxleng; i++) {
+ *     for (int i = 0; i <= maxleng; i++) {
  *       System.out.println("  " + lengthCounts[i] + " of length " + i);
  *     }
  *     Timing.endTime("Read/count all trees");
  *   }
  * }
- * </pre>
+ * }</pre>
  * </blockquote>
  *
  * <h3>Treebank, custom TreeReaderFactory, Tree, and Constituent</h3>
@@ -137,7 +137,7 @@
  *
  * /** This class counts how often each constituent appears
  * *  Use: java ConstituentCounter /turing/corpora/Treebank2/combined/wsj/07
- * *\
+ * *\/
  *
  * public class ConstituentCounter {
  *
@@ -231,7 +231,7 @@
  * </blockquote>
  *
  * <p>As well as the Treebank classes, there are corresponding Sentencebank
- *  classes (though they are not quite so extensively developed.
+ *  classes (though they are not quite so extensively developed).
  *  This final example shows use of a Sentencebank.  It also
  *  illustrates the Visitor pattern for examining sentences in a
  *  Sentencebank.  This was actually the original visitation

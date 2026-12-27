@@ -28,6 +28,12 @@ public class ReflectionLoading {
    *  {@code Integer i = ReflectionLoading.loadByReflection("java.lang.String"); }
    * <br>
    * and it will compile just fine, but will result in a ClassCastException.
+   *
+   * @param <T> The type to return the new object as
+   * @param className The fully qualified name of the class to instantiate
+   * @param arguments The arguments to pass to the constructor
+   * @return The newly created object
+   * @throws ReflectionLoadingException if the object cannot be created for any reason
    */
   @SuppressWarnings("unchecked")
   public static <T> T loadByReflection(String className,
@@ -40,6 +46,34 @@ public class ReflectionLoading {
   }
 
   /**
+   * Checks that {@code className} names a subtype of {@code expected}, without initializing
+   * or constructing the class.
+   * <br>
+   * Call this before {@link #loadByReflection} when the class name comes from properties
+   * or other user input, so that a constructor of some unrelated class never runs.
+   * For example, {@code java.io.FileOutputStream} has a one-String constructor which
+   * creates or truncates a file.
+   *
+   * @param className The fully qualified name of the class to check
+   * @param expected The type the class must be assignable to
+   * @throws ReflectionLoadingException if the class cannot be found or is not a subtype of {@code expected}
+   */
+  public static void checkClassType(String className, Class<?> expected) {
+    if (className == null) {
+      throw new ReflectionLoadingException("No class name given where a " + expected.getName() + " was expected", null);
+    }
+    Class<?> clazz;
+    try {
+      clazz = Class.forName(className, false, ReflectionLoading.class.getClassLoader());
+    } catch (ClassNotFoundException | LinkageError e) {
+      throw new ReflectionLoadingException("Error loading " + className, e);
+    }
+    if (!expected.isAssignableFrom(clazz)) {
+      throw new ReflectionLoadingException(className + " is not a subtype of " + expected.getName(), null);
+    }
+  }
+
+  /**
    * This class encapsulates all of the exceptions that can be thrown
    * when loading something by reflection.
    */
@@ -48,6 +82,12 @@ public class ReflectionLoading {
     private static final long serialVersionUID = -3324911744277952585L;
 
 
+    /**
+     * Creates an exception wrapping the reason reflection loading failed.
+     *
+     * @param message The error message
+     * @param reason The underlying exception
+     */
     public ReflectionLoadingException(String message, Throwable reason) {
       super(message, reason);
     }

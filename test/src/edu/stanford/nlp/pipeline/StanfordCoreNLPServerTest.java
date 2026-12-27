@@ -1,0 +1,217 @@
+package edu.stanford.nlp.pipeline;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
+import java.util.stream.Stream;
+
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+/**
+ * Tests of the request property checks in {@link StanfordCoreNLPServer}
+ * which do not need a running server.
+ */
+public class StanfordCoreNLPServerTest {
+
+  /** UNC paths as they arrive at the server, from plain URL parameters or JSON properties */
+  private static final String[] UNC_PATHS = {
+    "\\\\host\\share\\evil.ser.gz",
+    // JSON escapes are kept by decodeMap, so the separators arrive doubled
+    "\\\\\\\\host\\\\share\\\\evil.ser.gz",
+    "//host/share/evil.ser.gz",
+    "a.ser.gz,\\\\host\\share\\evil.ser.gz",
+    "\\\\?\\UNC\\host\\share\\evil.ser.gz",
+  };
+
+  /** Regexes as they arrive at the server after JSON escaping */
+  private static final String[] REGEXES = {
+    "\\\\.|[!?]",
+    "\\\\d+\\\\.\\\\d+",
+    "\\\\.|[!?]+|\\\\.\\\\.\\\\.",
+    ".",
+  };
+
+  @Test
+  public void testURLs() {
+    for (boolean checkUncPaths : new boolean[] { true, false }) {
+      assertTrue(StanfordCoreNLPServer.namesRemoteResource("http://example.com/evil.ser.gz", checkUncPaths));
+      assertTrue(StanfordCoreNLPServer.namesRemoteResource("jar:http://example.com/evil.jar!/x", checkUncPaths));
+      assertTrue(StanfordCoreNLPServer.namesRemoteResource("a.ser.gz,https://example.com/evil.ser.gz", checkUncPaths));
+    }
+  }
+
+  @Test
+  public void testUncPaths() {
+    for (String path : UNC_PATHS) {
+      assertTrue(StanfordCoreNLPServer.namesRemoteResource(path, true), path);
+      // off Windows, these are local file names rather than network paths
+      assertFalse(StanfordCoreNLPServer.namesRemoteResource(path, false), path);
+    }
+  }
+
+  @Test
+  public void testRegexesAreNotRemote() {
+    for (String regex : REGEXES) {
+      assertFalse(StanfordCoreNLPServer.namesRemoteResource(regex, true), regex);
+      assertFalse(StanfordCoreNLPServer.namesRemoteResource(regex, false), regex);
+    }
+    assertFalse(StanfordCoreNLPServer.namesRemoteResource("edu/stanford/nlp/models/pos-tagger/english-left3words-distsim.tagger", true));
+  }
+
+  @Test
+  public void testNoCorsOriginsByDefault() {
+    assertNull(StanfordCoreNLPServer.allowedCorsOrigin("https://evil.example", null));
+    assertNull(StanfordCoreNLPServer.allowedCorsOrigin(null, null));
+    assertNull(StanfordCoreNLPServer.allowedCorsOrigin("https://evil.example", ""));
+  }
+
+  @Test
+  public void testListedCorsOrigins() {
+    String allowed = "https://myapp.example, http://localhost:3000/";
+    assertEquals("https://myapp.example", StanfordCoreNLPServer.allowedCorsOrigin("https://myapp.example", allowed));
+    assertEquals("http://localhost:3000", StanfordCoreNLPServer.allowedCorsOrigin("http://localhost:3000", allowed));
+    assertNull(StanfordCoreNLPServer.allowedCorsOrigin("https://evil.example", allowed));
+    assertNull(StanfordCoreNLPServer.allowedCorsOrigin("https://myapp.example.evil.example", allowed));
+    assertNull(StanfordCoreNLPServer.allowedCorsOrigin(null, allowed));
+  }
+
+  @Test
+  public void testAnyCorsOrigin() {
+    assertEquals("*", StanfordCoreNLPServer.allowedCorsOrigin("https://evil.example", "*"));
+    assertEquals("*", StanfordCoreNLPServer.allowedCorsOrigin(null, "https://myapp.example,*"));
+  }
+
+  /** Owner-only permissions are only checked where the file system has POSIX permissions */
+  private static void assertOwnerOnly(Path path) throws IOException {
+    if (Files.getFileStore(path).supportsFileAttributeView("posix")) {
+      assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(path, LinkOption.NOFOLLOW_LINKS)));
+    }
+  }
+
+  @Test
+  public void testShutdownKeyFile(@TempDir Path dir) throws IOException {
+    Path path = StanfordCoreNLPServer.writeShutdownKey(dir, "corenlp.shutdown", "secretkey");
+    assertEquals(dir.resolve("corenlp.shutdown"), path);
+    assertEquals("secretkey", new String(Files.readAllBytes(path), StandardCharsets.UTF_8));
+    assertOwnerOnly(path);
+  }
+
+  /** An old key file, perhaps readable by everyone, is replaced by an owner-only one */
+  @Test
+  public void testShutdownKeyReplacesOldFile(@TempDir Path dir) throws IOException {
+    Path old = dir.resolve("corenlp.shutdown");
+    Files.write(old, "oldkey".getBytes(StandardCharsets.UTF_8));
+    if (Files.getFileStore(dir).supportsFileAttributeView("posix")) {
+      Files.setPosixFilePermissions(old, PosixFilePermissions.fromString("rw-r--r--"));
+    }
+    Path path = StanfordCoreNLPServer.writeShutdownKey(dir, "corenlp.shutdown", "newkey");
+    assertEquals(old, path);
+    assertEquals("newkey", new String(Files.readAllBytes(path), StandardCharsets.UTF_8));
+    assertOwnerOnly(path);
+  }
+
+  /** A symlink at the key file's name must not redirect the write to its target */
+  @Test
+  public void testShutdownKeyIgnoresSymlink(@TempDir Path dir) throws IOException {
+    Path victim = dir.resolve("victim.txt");
+    Files.write(victim, "important data".getBytes(StandardCharsets.UTF_8));
+    Path link = dir.resolve("corenlp.shutdown");
+    try {
+      Files.createSymbolicLink(link, victim);
+    } catch (UnsupportedOperationException | IOException e) {
+      Assumptions.abort("symlinks are not available here: " + e);
+    }
+    Path path = StanfordCoreNLPServer.writeShutdownKey(dir, "corenlp.shutdown", "secretkey");
+    assertEquals("important data", new String(Files.readAllBytes(victim), StandardCharsets.UTF_8));
+    assertFalse(Files.isSymbolicLink(path));
+    assertEquals("secretkey", new String(Files.readAllBytes(path), StandardCharsets.UTF_8));
+  }
+
+  /**
+   * If the name cannot be freed, such as a file another user created in a shared /tmp,
+   * the server refuses to start rather than putting the key somewhere unexpected.
+   * A non-empty directory stands in for that here, since it cannot be deleted either.
+   */
+  @Test
+  public void testShutdownKeyRefusesBlockedName(@TempDir Path dir) throws IOException {
+    Path blocked = dir.resolve("corenlp.shutdown");
+    Files.createDirectory(blocked);
+    Files.write(blocked.resolve("something"), "x".getBytes(StandardCharsets.UTF_8));
+
+    IOException e = assertThrows(IOException.class,
+                                 () -> StanfordCoreNLPServer.writeShutdownKey(dir, "corenlp.shutdown", "secretkey"));
+    assertTrue(e.getMessage().contains(blocked.toString()), e.getMessage());
+    assertTrue(e.getMessage().contains("-server_id"), e.getMessage());
+    assertTrue(Files.isDirectory(blocked));
+    // the key was not written anywhere else
+    try (Stream<Path> files = Files.list(dir)) {
+      assertEquals(1, files.count());
+    }
+  }
+
+  /** With -server_id already in use, the suggested name is still built from the base name */
+  @Test
+  public void testShutdownKeyErrorWithServerId(@TempDir Path dir) throws IOException {
+    Path blocked = dir.resolve("corenlp.shutdown.foo");
+    Files.createDirectory(blocked);
+    Files.write(blocked.resolve("something"), "x".getBytes(StandardCharsets.UTF_8));
+
+    IOException e = assertThrows(IOException.class,
+                                 () -> StanfordCoreNLPServer.writeShutdownKey(dir, "corenlp.shutdown.foo", "secretkey"));
+    assertTrue(e.getMessage().contains(dir.resolve("corenlp.shutdown.NAME").toString()), e.getMessage());
+    assertFalse(e.getMessage().contains("corenlp.shutdown.foo.NAME"), e.getMessage());
+  }
+
+  @Test
+  public void testFileProperties() {
+    String[] fileKeys = {
+      "pos.model", "ner.model", "parse.model", "depparse.model", "sentiment.model", "kbp.model",
+      "regexner.mapping", "myregexner.mapping", "ner.fine.regexner.mapping", "tokensregex.rules", "sutime.rules",
+      "openie.affinity_models", "segment.serDictionary", "segment.sighanCorporaDict", "depparse.embeddingFile",
+      "quote.attribution.familyWordsFile", "quote.attribution.charactersPath", "mwt.mappingFile",
+      "kbp.semgrex", "kbp.tokensregex", "dcoref.big.gender.number", "coref.states", "dcoref.signatures",
+      "entitylink.wikidict", "truecase.mixedcasefile", "classify.loadClassifier", "sutime.binder.1.xml",
+      "parse.executable", "coref.path.word2vec",
+    };
+    for (String key : fileKeys) {
+      assertTrue(StanfordCoreNLPServer.isFileProperty(key), key);
+    }
+    String[] otherKeys = {
+      "annotators", "outputFormat", "pipelineLanguage", "tokenize.language", "tokenize.options",
+      "ssplit.boundaryTokenRegex", "ssplit.eolonly", "ner.applyFineGrained", "parse.maxlen", "parse.type",
+      "coref.algorithm", "sutime.binders", "quote.attribution", "regexner.ignorecase", "kbp.language",
+    };
+    for (String key : otherKeys) {
+      assertFalse(StanfordCoreNLPServer.isFileProperty(key), key);
+    }
+  }
+
+  @Test
+  public void testNamesServerFile(@TempDir Path dir) throws IOException {
+    Path existing = dir.resolve("secret.txt");
+    Files.write(existing, "secret".getBytes(StandardCharsets.UTF_8));
+    assertTrue(StanfordCoreNLPServer.namesServerFile(existing.toString()));
+    // absolute paths count even if they do not exist, so a client cannot probe for files
+    assertTrue(StanfordCoreNLPServer.namesServerFile(dir.resolve("does-not-exist.txt").toString()));
+    assertTrue(StanfordCoreNLPServer.namesServerFile("edu/stanford/../../secret.txt"));
+    // the current directory exists
+    assertTrue(StanfordCoreNLPServer.namesServerFile("."));
+
+    // a resource packaged in a jar on the classpath
+    assertFalse(StanfordCoreNLPServer.namesServerFile("org/junit/jupiter/api/Test.class"));
+    // a relative name which does not exist cannot be read
+    assertFalse(StanfordCoreNLPServer.namesServerFile("no-such-model-anywhere.ser.gz"));
+    assertFalse(StanfordCoreNLPServer.namesServerFile(""));
+  }
+}

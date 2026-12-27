@@ -1,25 +1,38 @@
 package edu.stanford.nlp.pipeline;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Properties;
 import java.util.concurrent.TimeUnit;
 
 import org.junit.BeforeClass;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 import org.junit.Assert;
+import org.junit.Assume;
 
 import edu.stanford.nlp.io.IOUtils;
 import edu.stanford.nlp.io.RuntimeIOException;
 import edu.stanford.nlp.ling.CoreAnnotations;
 import edu.stanford.nlp.util.CoreMap;
+import edu.stanford.nlp.util.Pair;
 import edu.stanford.nlp.util.PropertiesUtils;
 import edu.stanford.nlp.util.StringUtils;
 
@@ -30,6 +43,9 @@ public class StanfordCoreNLPServerITest {
 
   static StanfordCoreNLPServer server;
   static int port;
+
+  @Rule
+  public TemporaryFolder tempFolder = new TemporaryFolder();
 
   @BeforeClass
   public static void launchServer() throws IOException {
@@ -104,6 +120,347 @@ public class StanfordCoreNLPServerITest {
     InputStream in = postURL(serverURL, message);
     String response = IOUtils.slurpInputStream(in, "utf-8");
     return response;
+  }
+
+  /**
+   * POST to the server and return the HTTP status code along with the response body,
+   * reading the error stream for non-2xx responses.
+   */
+  public Pair<Integer, String> postForStatus(URL serverURL, byte[] message) throws IOException {
+    HttpURLConnection connection = (HttpURLConnection) serverURL.openConnection();
+    connection.setDoOutput(true);
+    connection.setRequestProperty("Content-Type", "text/plain; charset=utf-8");
+    connection.setConnectTimeout(30 * 1000);
+    connection.setReadTimeout(30 * 1000);
+    connection.setRequestMethod("POST");
+    connection.getOutputStream().write(message);
+    connection.getOutputStream().flush();
+    int status = connection.getResponseCode();
+    InputStream in = (status >= 400) ? connection.getErrorStream() : connection.getInputStream();
+    String body = (in == null) ? "" : IOUtils.slurpInputStream(in, "utf-8");
+    return Pair.makePair(status, body);
+  }
+
+  /**
+   * Model paths given by the client go to loaders which download URLs and deserialize them,
+   * so the server must refuse URLs and network paths in request properties on every endpoint.
+   * The URLs here point at a closed port so nothing is fetched even if the check fails.
+   */
+  @Test
+  public void testRejectsRemoteModelPaths() throws IOException {
+    byte[] message = "The dog ate a fish".getBytes("utf-8");
+
+    Properties props = new Properties();
+    props.setProperty("annotators", "tokenize,ssplit,pos");
+    props.setProperty("pos.model", "http://localhost:1/evil.ser.gz");
+    String encodedProps = URLEncoder.encode(PropertiesUtils.propsAsJsonString(props), "utf-8");
+
+    List<String> paths = new ArrayList<>(Arrays.asList(
+      "/?properties=" + encodedProps,
+      "/?annotators=tokenize,ssplit,pos&pos.model=" + URLEncoder.encode("jar:http://localhost:1/evil.jar!/x", "utf-8"),
+      "/tregex?pattern=NN&properties=" + encodedProps,
+      "/semgrex?pattern=" + URLEncoder.encode("{}", "utf-8") + "&properties=" + encodedProps));
+    if (File.separatorChar == '\\') {
+      // UNC paths only reach the network on Windows
+      paths.add("/?annotators=tokenize,ssplit,pos&pos.model=" + URLEncoder.encode("\\\\host\\share\\evil.ser.gz", "utf-8"));
+    }
+    for (String path : paths) {
+      Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, path), message);
+      Assert.assertEquals(path, Integer.valueOf(HttpURLConnection.HTTP_BAD_REQUEST), result.first());
+      Assert.assertTrue(path + " -> " + result.second(), result.second().contains("does not accept URLs"));
+    }
+
+    // a tokensregex pattern is free text and may legitimately mention a URL
+    Properties plainProps = new Properties();
+    plainProps.setProperty("annotators", "tokenize,ssplit");
+    String path = "/tokensregex?pattern=" + URLEncoder.encode("/http:\\/\\/.*/", "utf-8") +
+                  "&properties=" + URLEncoder.encode(PropertiesUtils.propsAsJsonString(plainProps), "utf-8");
+    Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, path),
+                                                 "see http://x.org now".getBytes("utf-8"));
+    Assert.assertEquals(Integer.valueOf(HttpURLConnection.HTTP_OK), result.first());
+    Assert.assertTrue(result.second(), result.second().contains("http://x.org"));
+  }
+
+  /** Build a properties= query string from alternating keys and values */
+  private static String propsQuery(String ... keysAndValues) throws IOException {
+    Properties props = new Properties();
+    for (int i = 0; i < keysAndValues.length; i += 2) {
+      props.setProperty(keysAndValues[i], keysAndValues[i + 1]);
+    }
+    return "properties=" + URLEncoder.encode(PropertiesUtils.propsAsJsonString(props), "utf-8");
+  }
+
+  /**
+   * Properties such as customAnnotatorClass.*, outputSerializer, and customOutputter name classes
+   * which get constructed by reflection, so the server must refuse class names from clients.
+   * Without that, customAnnotatorClass.PATH=java.io.FileOutputStream truncates PATH.
+   */
+  @Test
+  public void testRejectsClientClassNames() throws IOException {
+    File victim = tempFolder.newFile("victim.txt");
+    Files.write(victim.toPath(), "important data".getBytes(StandardCharsets.UTF_8));
+    String victimPath = victim.getAbsolutePath();
+    byte[] message = "The dog ate a fish".getBytes("utf-8");
+
+    String[] queries = {
+      propsQuery("annotators", "tokenize,ssplit," + victimPath,
+                 "customAnnotatorClass." + victimPath, "java.io.FileOutputStream"),
+      // nested class given with a dot instead of a $
+      propsQuery("annotators", "tokenize,ssplit,x", "customAnnotatorClass.x", "java.util.AbstractMap.SimpleEntry"),
+      // a real Annotator, but not one the server was configured with
+      propsQuery("annotators", "tokenize,ssplit,x", "customAnnotatorClass.x", "edu.stanford.nlp.pipeline.CleanXmlAnnotator"),
+      propsQuery("annotators", "tokenize,ssplit", "outputFormat", "custom", "customOutputter", "java.lang.Thread"),
+      propsQuery("annotators", "tokenize,ssplit", "outputFormat", "serialized", "outputSerializer", "java.util.ArrayList"),
+    };
+    for (String query : queries) {
+      Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, "/?" + query), message);
+      Assert.assertEquals(query, Integer.valueOf(HttpURLConnection.HTTP_BAD_REQUEST), result.first());
+      Assert.assertTrue(query + " -> " + result.second(), result.second().contains("does not accept class names"));
+    }
+    Assert.assertEquals("important data", new String(Files.readAllBytes(victim.toPath()), StandardCharsets.UTF_8));
+
+    // Stanza and other clients ask for the protobuf serializer by name
+    String query = propsQuery("annotators", "tokenize,ssplit", "outputFormat", "serialized",
+                              "serializer", "edu.stanford.nlp.pipeline.ProtobufAnnotationSerializer");
+    Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, "/?" + query), message);
+    Assert.assertEquals(Integer.valueOf(HttpURLConnection.HTTP_OK), result.first());
+  }
+
+  /**
+   * Values which merely start with a backslash, such as a regex, are not network paths.
+   * {@link StringUtils#decodeMap} keeps the backslash escapes of JSON strings, so a client
+   * sending the regex {@code \.|[!?]} has it arrive as {@code \\.|[!?]}.
+   */
+  @Test
+  public void testAcceptsBackslashRegex() throws IOException {
+    String query = propsQuery("annotators", "tokenize,ssplit", "outputFormat", "conll",
+                              "ssplit.boundaryTokenRegex", "\\.|[!?]");
+    Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, "/?" + query),
+                                                 "One. Two! Three".getBytes("utf-8"));
+    Assert.assertEquals(result.second(), Integer.valueOf(HttpURLConnection.HTTP_OK), result.first());
+  }
+
+  /**
+   * With parse.type=charniak, the parser runs parse.model as a program in parse.executable,
+   * so a client which could set those could run /bin/sh with a command in the request text.
+   */
+  @Test
+  public void testRejectsCharniakSettings() throws IOException {
+    File marker = new File(tempFolder.getRoot(), "charniak-marker");
+    byte[] message = ("x ; touch " + marker.getAbsolutePath() + " ; #").getBytes("utf-8");
+    String dir = tempFolder.getRoot().getAbsolutePath();
+
+    String[] queries = {
+      propsQuery("annotators", "tokenize,ssplit,parse", "parse.type", "charniak",
+                 "parse.model", "/bin/sh", "parse.executable", dir),
+      propsQuery("annotators", "tokenize,ssplit", "parse.type", "charniak"),
+      propsQuery("annotators", "tokenize,ssplit", "parse.executable", dir),
+    };
+    for (String query : queries) {
+      Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, "/?" + query), message);
+      Assert.assertEquals(query, Integer.valueOf(HttpURLConnection.HTTP_BAD_REQUEST), result.first());
+      Assert.assertTrue(query + " -> " + result.second(), result.second().contains("does not accept Charniak parser settings"));
+    }
+    Assert.assertFalse(marker.exists());
+
+    // the default parser can always be named
+    String query = propsQuery("annotators", "tokenize,ssplit", "parse.type", "stanford");
+    Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, "/?" + query), message);
+    Assert.assertEquals(result.second(), Integer.valueOf(HttpURLConnection.HTTP_OK), result.first());
+  }
+
+  /**
+   * A server configured to use Charniak still runs it, and clients may switch a request to the
+   * Stanford parser, but may not change parse.model for a request which runs Charniak.
+   * The "parser" here is a script which only creates a marker file, so the parse itself fails.
+   */
+  @Test
+  public void testServerConfiguredCharniak() throws IOException {
+    Assume.assumeTrue("needs a POSIX shell", new File("/bin/sh").canExecute());
+    File marker = new File(tempFolder.getRoot(), "configured-marker");
+    File script = tempFolder.newFile("fake-charniak.sh");
+    Files.write(script.toPath(), ("#!/bin/sh\ntouch " + marker.getAbsolutePath() + "\n").getBytes(StandardCharsets.UTF_8));
+    Assert.assertTrue(script.setExecutable(true));
+    File propsFile = tempFolder.newFile("charniak.props");
+    Files.write(propsFile.toPath(),
+                ("parse.type = charniak\n" +
+                 "parse.model = " + script.getAbsolutePath() + "\n" +
+                 "parse.executable = " + tempFolder.getRoot().getAbsolutePath() + "\n").getBytes(StandardCharsets.UTF_8));
+
+    // launchServer fills these static options, so put them back afterwards for the shared server
+    String oldPropertiesPath = StanfordCoreNLPServer.serverPropertiesPath;
+    String oldPreload = StanfordCoreNLPServer.preloadedAnnotators;
+    StanfordCoreNLPServer customServer = null;
+    try {
+      String[] args = { "-port", "0", "-preload", "tokenize,ssplit", "-serverProperties", propsFile.getAbsolutePath() };
+      customServer = StanfordCoreNLPServer.launchServer(args);
+      int customPort = customServer.getServer().get().getAddress().getPort();
+      byte[] message = "The dog ate a fish".getBytes("utf-8");
+
+      String[] refused = {
+        propsQuery("annotators", "tokenize,ssplit,parse", "parse.model", "/bin/sh"),
+        propsQuery("annotators", "tokenize,ssplit,parse", "parse.type", "charniak", "parse.model", "/bin/sh"),
+      };
+      for (String query : refused) {
+        Pair<Integer, String> result = postForStatus(new URL("http", "localhost", customPort, "/?" + query), message);
+        Assert.assertEquals(query + " -> " + result.second(), Integer.valueOf(HttpURLConnection.HTTP_BAD_REQUEST), result.first());
+        Assert.assertTrue(result.second(), result.second().contains("does not accept Charniak parser settings"));
+      }
+      Assert.assertFalse(marker.exists());
+
+      // a request may switch to the Stanford parser with a model of its choosing
+      String stanfordModel = "edu/stanford/nlp/models/lexparser/englishPCFG.ser.gz";
+      String[] stanford = {
+        propsQuery("annotators", "tokenize,ssplit,parse", "parse.type", "stanford", "parse.model", stanfordModel),
+        "parse.type=stanford&" + propsQuery("annotators", "tokenize,ssplit,parse", "parse.model", stanfordModel),
+        "resetDefault=true&" + propsQuery("annotators", "tokenize,ssplit,parse", "parse.model", stanfordModel),
+      };
+      for (String query : stanford) {
+        Pair<Integer, String> result = postForStatus(new URL("http", "localhost", customPort, "/?" + query), message);
+        Assert.assertNotEquals(query + " -> " + result.second(), Integer.valueOf(HttpURLConnection.HTTP_BAD_REQUEST), result.first());
+        Assert.assertFalse(query + " -> " + result.second(), result.second().contains("does not accept"));
+      }
+      Assert.assertFalse("switching to the Stanford parser should not run Charniak", marker.exists());
+
+      String query = propsQuery("annotators", "tokenize,ssplit,parse");
+      Pair<Integer, String> result = postForStatus(new URL("http", "localhost", customPort, "/?" + query), message);
+      Assert.assertNotEquals(result.second(), Integer.valueOf(HttpURLConnection.HTTP_BAD_REQUEST), result.first());
+      Assert.assertTrue("the configured program should have run", marker.exists());
+    } finally {
+      if (customServer != null) {
+        customServer.getServer().ifPresent(s -> s.stop(0));
+      }
+      StanfordCoreNLPServer.serverPropertiesPath = oldPropertiesPath;
+      StanfordCoreNLPServer.preloadedAnnotators = oldPreload;
+    }
+  }
+
+  /** POST as a browser page on {@code origin} would, and return the response's Access-Control-Allow-Origin header */
+  private static String corsHeaderFor(int serverPort, String origin) throws IOException, InterruptedException {
+    URI uri = URI.create("http://localhost:" + serverPort + "/?" + propsQuery("annotators", "tokenize,ssplit"));
+    HttpRequest request = HttpRequest.newBuilder(uri)
+      .header("Content-Type", "text/plain; charset=utf-8")
+      .header("Origin", origin)
+      .POST(HttpRequest.BodyPublishers.ofString("The dog ate a fish"))
+      .build();
+    HttpResponse<String> response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString());
+    Assert.assertEquals(HttpURLConnection.HTTP_OK, response.statusCode());
+    return response.headers().firstValue("Access-Control-Allow-Origin").orElse(null);
+  }
+
+  /**
+   * By default, no web page from another origin may read the server's responses.
+   * With -corsOrigins, only the listed origins may.
+   */
+  @Test
+  public void testCorsOrigins() throws IOException, InterruptedException {
+    String oldCorsOrigins = StanfordCoreNLPServer.corsOrigins;
+    String oldPreload = StanfordCoreNLPServer.preloadedAnnotators;
+    StanfordCoreNLPServer corsServer = null;
+    try {
+      Assert.assertNull(corsHeaderFor(port, "https://evil.example"));
+
+      String[] args = { "-port", "0", "-preload", "tokenize,ssplit", "-corsOrigins", "https://myapp.example" };
+      corsServer = StanfordCoreNLPServer.launchServer(args);
+      int corsPort = corsServer.getServer().get().getAddress().getPort();
+      Assert.assertEquals("https://myapp.example", corsHeaderFor(corsPort, "https://myapp.example"));
+      Assert.assertNull(corsHeaderFor(corsPort, "https://evil.example"));
+    } finally {
+      if (corsServer != null) {
+        corsServer.getServer().ifPresent(s -> s.stop(0));
+      }
+      // launchServer fills these static options, so put them back afterwards for the shared server
+      StanfordCoreNLPServer.corsOrigins = oldCorsOrigins;
+      StanfordCoreNLPServer.preloadedAnnotators = oldPreload;
+    }
+  }
+
+  /**
+   * Model and dictionary loaders read local files, so the server must refuse file system paths
+   * in the properties which name such files.  Otherwise a client could read the first line of
+   * any file through the regexner error message, exhaust memory with /dev/zero, or deserialize
+   * a local file.  Resources packaged in jars on the classpath, such as the default models, are
+   * still allowed, and properties which do not name files are not checked at all.
+   */
+  @Test
+  public void testRejectsServerFilePaths() throws IOException {
+    File secret = tempFolder.newFile("secret.txt");
+    Files.write(secret.toPath(), "SECRET-LINE-without-tabs\n".getBytes(StandardCharsets.UTF_8));
+    byte[] message = "The dog ate a fish".getBytes("utf-8");
+
+    List<String> mappings = new ArrayList<>(Arrays.asList(
+      secret.getAbsolutePath(),
+      // absolute paths are refused whether or not they exist, so the response does not say which files exist
+      new File(tempFolder.getRoot(), "does-not-exist.txt").getAbsolutePath(),
+      "edu/stanford/../../" + secret.getName(),
+      // a UNC path on Windows, an absolute path elsewhere
+      "//host/share/mapping.txt",
+      "ignorecase=true," + secret.getAbsolutePath()));
+    if (new File("/dev/zero").exists()) {
+      mappings.add("/dev/zero");
+    }
+    for (String mapping : mappings) {
+      String query = propsQuery("annotators", "tokenize,ssplit,regexner", "regexner.mapping", mapping);
+      Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, "/?" + query), message);
+      Assert.assertEquals(mapping, Integer.valueOf(HttpURLConnection.HTTP_BAD_REQUEST), result.first());
+      Assert.assertTrue(mapping + " -> " + result.second(), result.second().contains("does not accept"));
+      Assert.assertFalse(result.second(), result.second().contains("SECRET-LINE"));
+    }
+
+    String query = propsQuery("annotators", "tokenize,ssplit,pos", "pos.model", secret.getAbsolutePath());
+    Pair<Integer, String> result = postForStatus(new URL("http", "localhost", port, "/?" + query), message);
+    Assert.assertEquals(Integer.valueOf(HttpURLConnection.HTTP_BAD_REQUEST), result.first());
+    Assert.assertTrue(result.second(), result.second().contains("does not accept file system paths"));
+
+    // a model packaged in a jar on the classpath is not a file system path
+    query = propsQuery("annotators", "tokenize,ssplit,pos",
+                       "pos.model", "edu/stanford/nlp/models/pos-tagger/english-left3words-distsim.tagger");
+    result = postForStatus(new URL("http", "localhost", port, "/?" + query), message);
+    Assert.assertFalse(result.second(), result.second().contains("does not accept"));
+
+    // properties which do not name files are not checked, even if the value exists as a directory
+    query = propsQuery("annotators", "tokenize,ssplit", "ssplit.boundaryTokenRegex", ".");
+    result = postForStatus(new URL("http", "localhost", port, "/?" + query), message);
+    Assert.assertEquals(result.second(), Integer.valueOf(HttpURLConnection.HTTP_OK), result.first());
+  }
+
+  /**
+   * A custom annotator registered in the server's own properties can be used by name,
+   * and a client which resends the same customAnnotatorClass setting is also accepted.
+   */
+  @Test
+  public void testServerConfiguredCustomAnnotator() throws IOException {
+    File propsFile = tempFolder.newFile("server.props");
+    Files.write(propsFile.toPath(),
+                "customAnnotatorClass.myclean = edu.stanford.nlp.pipeline.CleanXmlAnnotator\n".getBytes(StandardCharsets.UTF_8));
+
+    // launchServer fills these static options, so put them back afterwards for the shared server
+    String oldPropertiesPath = StanfordCoreNLPServer.serverPropertiesPath;
+    String oldPreload = StanfordCoreNLPServer.preloadedAnnotators;
+    StanfordCoreNLPServer customServer = null;
+    try {
+      String[] args = { "-port", "0", "-preload", "tokenize,ssplit", "-serverProperties", propsFile.getAbsolutePath() };
+      customServer = StanfordCoreNLPServer.launchServer(args);
+      int customPort = customServer.getServer().get().getAddress().getPort();
+      byte[] message = "<p>The dog ate a fish</p>".getBytes("utf-8");
+
+      String[] queries = {
+        propsQuery("annotators", "tokenize,myclean,ssplit", "outputFormat", "conll"),
+        propsQuery("annotators", "tokenize,myclean,ssplit", "outputFormat", "conll",
+                   "customAnnotatorClass.myclean", "edu.stanford.nlp.pipeline.CleanXmlAnnotator"),
+      };
+      for (String query : queries) {
+        Pair<Integer, String> result = postForStatus(new URL("http", "localhost", customPort, "/?" + query), message);
+        Assert.assertEquals(query + " -> " + result.second(), Integer.valueOf(HttpURLConnection.HTTP_OK), result.first());
+        Assert.assertTrue(result.second(), result.second().contains("fish"));
+      }
+    } finally {
+      if (customServer != null) {
+        customServer.getServer().ifPresent(s -> s.stop(0));
+      }
+      StanfordCoreNLPServer.serverPropertiesPath = oldPropertiesPath;
+      StanfordCoreNLPServer.preloadedAnnotators = oldPreload;
+    }
   }
 
   @Test

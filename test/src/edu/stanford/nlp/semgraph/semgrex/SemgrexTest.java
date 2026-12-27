@@ -35,6 +35,53 @@ import edu.stanford.nlp.semgraph.SemanticGraphFactory;
  */
 public class SemgrexTest {
 
+  /**
+   * A node attribute which names no annotation could never match, so it is
+   * an error, and one written with its CoNLL-U name says what semgrex calls it
+   */
+  @Test
+  public void testUnknownAttribute() {
+    SemgrexParseException e = assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{upos:NOUN}"));
+    assertTrue(e.getMessage(), e.getMessage().contains("Unknown node attribute upos in semgrex pattern {upos:NOUN}.  Semgrex calls the UPOS cpos"));
+    e = assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{xpos:NN}"));
+    assertTrue(e.getMessage(), e.getMessage().contains("Semgrex calls the XPOS tag"));
+    e = assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{bogus:x}"));
+    assertTrue(e.getMessage(), e.getMessage().contains("Unknown node attribute bogus in semgrex pattern {bogus:x}.  Attributes are names bound in the pattern's Env and the names in edu.stanford.nlp.ling.AnnotationLookup, such as word, lemma"));
+    // negated, deeper in the pattern, and as a negated attribute, all the same
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("!{upos:NOUN}"));
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{} >obj ({} >det {upos:DET})"));
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{word:cake;upos!:NOUN}"));
+    // a map attribute names its annotation too
+    e = assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{feats:{Number:Sing}}"));
+    assertTrue(e.getMessage(), e.getMessage().contains("Semgrex calls the FEATS morphofeatures"));
+    e = assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{bogus:{a:b}}"));
+    assertTrue(e.getMessage(), e.getMessage().contains("Unknown node attribute bogus in semgrex pattern {bogus:{a:b}}.  Attributes are names bound"));
+
+    // the names semgrex knows are fine, including any name in AnnotationLookup
+    SemgrexPattern.compile("{cpos:NOUN;tag:NN;word:cake;lemma:cake;idx:3}");
+    SemgrexPattern.compile("{shape:xxxx;mwt_text:cake;deprel:obj}");
+    SemgrexPattern.compile("{morphofeatures:{Number:Sing}}");
+  }
+
+  /** A name the pattern's Env binds is an attribute as well */
+  @Test
+  public void testEnvAttribute() {
+    Env env = new Env();
+    env.bind("form", CoreAnnotations.TextAnnotation.class);
+    SemanticGraph graph = SemanticGraph.valueOf("[ate-2 nsubj> Bill-1 obj> cake-3]");
+    assertTrue(SemgrexPattern.compile("{form:cake}", env).matcher(graph).find());
+    assertFalse(SemgrexPattern.compile("{form:pie}", env).matcher(graph).find());
+
+    // the annotation of a key can be an Env name too
+    env.bind("feats", CoreAnnotations.CoNLLUFeats.class);
+    IndexedWord cake = graph.getNodeByIndex(3);
+    CoNLLUFeatures feats = new CoNLLUFeatures();
+    feats.put("Number", "Sing");
+    cake.set(CoreAnnotations.CoNLLUFeats.class, feats);
+    assertTrue(SemgrexPattern.compile("{feats:{Number:Sing}}", env).matcher(graph).find());
+    assertFalse(SemgrexPattern.compile("{feats:{Number:Plur}}", env).matcher(graph).find());
+  }
+
   @Test
   public void testMatchAll() {
     SemanticGraph graph =
@@ -48,6 +95,38 @@ public class SemgrexTest {
       assertTrue(matcher.findNextMatchingNode());
     }
     assertFalse(matcher.findNextMatchingNode());
+  }
+
+  /**
+   * find returns every way a pattern matches at a node, and
+   * findNextMatchingNode moves on to the next node after the first
+   */
+  @Test
+  public void testMatchesPerNode() {
+    SemanticGraph graph = SemanticGraph.valueOf("[ate-1 nsubj> Bill-2 obj> muffins-3 obl> fork-4]");
+    SemgrexPattern pattern = compile("{word:ate} > {}=x");
+
+    List<String> found = new ArrayList<>();
+    SemgrexMatcher matcher = pattern.matcher(graph);
+    while (matcher.find()) {
+      assertEquals("ate", matcher.getMatch().word());
+      found.add(matcher.getNode("x").word());
+    }
+    Collections.sort(found);
+    assertEquals(Arrays.asList("Bill", "fork", "muffins"), found);
+
+    matcher = pattern.matcher(graph);
+    assertTrue(matcher.findNextMatchingNode());
+    assertEquals("ate", matcher.getMatch().word());
+    assertFalse(matcher.findNextMatchingNode());
+
+    // two names give every combination of the dependents
+    int matches = 0;
+    matcher = compile("{word:ate} > {}=x > {}=y").matcher(graph);
+    while (matcher.find()) {
+      ++matches;
+    }
+    assertEquals(9, matches);
   }
 
   @Test
@@ -776,6 +855,43 @@ public class SemgrexTest {
     assertEquals("E", matcher.getNode("uniq").toString());
     assertEquals("A", matcher.getMatch().toString());
     assertFalse(matcher.find());
+  }
+
+  /** The roots and the node named name of each match of pattern on graph */
+  private static List<String> namedMatches(String pattern, SemanticGraph graph, String name) {
+    List<String> matches = new ArrayList<>();
+    SemgrexMatcher matcher = SemgrexPattern.compile(pattern).matcher(graph);
+    while (matcher.find()) {
+      matches.add(matcher.getMatch().word() + "/" + matcher.getNode(name).word());
+    }
+    return matches;
+  }
+
+  /**
+   * A name used a second time on a node with attributes is the same node
+   * as the first use, which has to satisfy those attributes as well, rather
+   * than a new node which takes the name over
+   */
+  @Test
+  public void testNamedNodeReusedWithAttributes() {
+    SemanticGraph graph = SemanticGraph.valueOf("[ate/VBD-2 nsubj> Bill/NNP-1 obj> [cake/NN-4 det> the/DT-3]]");
+    graph.getNodeByIndex(4).set(CoreAnnotations.CoarseTagAnnotation.class, "NOUN");
+    graph.getNodeByIndex(1).set(CoreAnnotations.CoarseTagAnnotation.class, "PROPN");
+
+    // two different nodes can't share a name
+    assertEquals(Collections.emptyList(), namedMatches("{word:ate}=n >obj {word:cake}=n", graph, "n"));
+    assertEquals(Collections.emptyList(), namedMatches("{}=x >obj {word:cake}=n >nsubj {word:Bill}=n", graph, "n"));
+    assertEquals(Collections.emptyList(), namedMatches("{}=x >obj {}=n >nsubj {word:Bill}=n", graph, "n"));
+
+    // the same node, satisfying both descriptions
+    assertEquals(Collections.singletonList("ate/cake"), namedMatches("{}=x >obj {word:cake}=n >obj {cpos:NOUN}=n", graph, "n"));
+    assertEquals(Collections.singletonList("ate/cake"), namedMatches("{}=x >obj {word:cake}=n : {}=x >> {cpos:NOUN}=n", graph, "n"));
+    assertEquals(Collections.singletonList("ate/cake"), namedMatches("{}=x >obj {}=n >obj {cpos:NOUN}=n", graph, "n"));
+    // the same node, but it fails the second description
+    assertEquals(Collections.emptyList(), namedMatches("{}=x >obj {word:cake}=n >obj {cpos:VERB}=n", graph, "n"));
+
+    // a name in each branch of a disjunction is still fine
+    assertEquals(Arrays.asList("ate/Bill", "ate/cake"), namedMatches("{}=x [>nsubj {cpos:PROPN}=n | >obj {cpos:NOUN}=n]", graph, "n"));
   }
 
   @Test
@@ -1799,6 +1915,23 @@ public class SemgrexTest {
   }
 
   /**
+   * A node, a regex group, and an edge may not share a name, whether or
+   * not the pattern asks for a uniq of it
+   */
+  @Test
+  public void testOverlappingNames() {
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{word:__#1%foo}=foo"));
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{word:__#1%foo} <=foo {}"));
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{word:__}=foo <=foo {}"));
+    // a regex group of a relation is a regex group too
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{}=foo >#0%foo {}"));
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.compile("{} >#0%foo=foo {}"));
+    // a name used twice for the same kind of thing is a backreference, which is fine
+    SemgrexPattern.compile("{word:__#1%foo} . {word:__#1%foo}");
+    SemgrexPattern.compile("{}=foo > {} : {} > {}=foo");
+  }
+
+  /**
    * Test that a simple uniq expression is correctly parsed
    */
   @Test
@@ -1985,6 +2118,192 @@ public class SemgrexTest {
     assertTrue(matcher.find());
     assertEquals("Bill", matcher.variableStrings.getString("name"));
     assertFalse(matcher.find());
+  }
+
+  /** The value of a variable in each match, in the order of the matches */
+  private static List<String> variableValues(List<SemgrexMatch> matches, String variable) {
+    List<String> values = new ArrayList<>();
+    for (SemgrexMatch match : matches) {
+      values.add(match.getVariableString(variable));
+    }
+    return values;
+  }
+
+  /**
+   * The type of a relation can assign its regex groups to variables, from
+   * the relation of the edge it matched
+   */
+  @Test
+  public void testRelationVariableGroups() {
+    String passive = "{}=head >/aux:pass/ {} >/([cn]subj)/#1%etype=edge {}=subject";
+    List<SemgrexMatch> matches = runTest(passive, "[eaten nsubj>[cake det>The] aux:pass>was]", "eaten");
+    assertEquals(Arrays.asList("nsubj"), variableValues(matches, "etype"));
+    assertEquals("nsubj", matches.get(0).getEdge("edge").getRelation().toString());
+    matches = runTest(passive, "[noticed csubj>[left mark>That nsubj>he] aux:pass>was]", "noticed");
+    assertEquals(Arrays.asList("csubj"), variableValues(matches, "etype"));
+
+    // group 0 is the whole relation, for a named relation or for any relation
+    matches = runTest("{} >nsubj#0%rel {}", "[eaten nsubj>[cake det>The] aux:pass>was]", "eaten");
+    assertEquals(Arrays.asList("nsubj"), variableValues(matches, "rel"));
+    matches = runTest("{word:eaten} >#0%rel {}", "[eaten nsubj>[cake det>The] aux:pass>was]", "eaten", "eaten");
+    assertEquals(new HashSet<>(Arrays.asList("nsubj", "aux:pass")), new HashSet<>(variableValues(matches, "rel")));
+    // a group which matched nothing is not set
+    matches = runTest("{} >/nsubj(:pass)?/#1%sub {}", "[eaten nsubj>cake]", "eaten");
+    assertEquals(Collections.singletonList(null), variableValues(matches, "sub"));
+  }
+
+  /**
+   * A regex group of a relation has to agree with the other groups of the
+   * same name, those of other relations and those of nodes, and when the
+   * rest of the pattern fails, the match goes on without it
+   */
+  @Test
+  public void testRelationVariableGroupsAgree() {
+    // each pair of edges with the same relation, which is each edge with itself
+    String graph = "[ate nsubj>I obj>cake obl>fork]";
+    List<SemgrexMatch> matches = runTest("{}=h >/(.*)/#1%r {}=x >/(.*)/#1%r {}=y", graph, "ate", "ate", "ate");
+    for (SemgrexMatch match : matches) {
+      assertEquals(match.getNode("x"), match.getNode("y"));
+    }
+
+    // the node's lemma and the relation of its edge
+    SemanticGraph sg = SemanticGraph.valueOf("[obj obj>b nsubj>c]");
+    sg.getFirstRoot().setLemma("obj");
+    matches = runTest("{lemma:/(.*)/#1%x} >/(.*)/#1%x {}=dep", sg, "obj");
+    assertEquals("b", matches.get(0).getNode("dep").word());
+
+    // only the nsubj leads to a word with a det, and the group is what that edge set
+    matches = runTest("{}=h >/(.*)/#1%r ({} >det {})", "[eaten nsubj>[cake det>The] aux:pass>was]", "eaten");
+    assertEquals(Arrays.asList("nsubj"), variableValues(matches, "r"));
+  }
+
+  /** A regex group of a relation works on the enhanced graph */
+  @Test
+  public void testRelationVariableGroupsEnhanced() {
+    SemanticGraph basic = SemanticGraph.valueOf("[want-2 nsubj> I-1 xcomp> go-3]");
+    SemanticGraph enhanced = new SemanticGraph(basic);
+    enhanced.addEdge(basic.getNodeByIndex(3), basic.getNodeByIndex(1),
+                     UniversalEnglishGrammaticalRelations.valueOf("nsubj:xsubj"), 1.0, false);
+    SemgrexMatcher matcher = SemgrexPattern.compile("{word:go} >/nsubj:(.*)/#1%sub@enhanced {}").matcher(SemgrexGraphs.of(basic, enhanced));
+    assertTrue(matcher.find());
+    assertEquals("xsubj", matcher.getVariableString("sub"));
+    assertFalse(matcher.find());
+  }
+
+  /**
+   * Only a relation with a single edge between its nodes can assign groups,
+   * and only the groups its type has
+   */
+  @Test
+  public void testRelationVariableGroupErrors() {
+    for (String pattern : new String[] { "{} >>#0%x {}", "{} <<#0%x {}", "{} $+#0%x {}", "{} .#0%x {}",
+                                         "{} 2,3>>#0%x {}", "{} >/nsubj/#1%x {}", "{} >/(nsubj)/#2%x {}" }) {
+      assertThrows(pattern, SemgrexParseException.class, () -> SemgrexPattern.compile(pattern));
+    }
+    // the groups are written back where they were
+    comparePatternToString("{}=head >/aux:pass/ {} >/([cn]subj)/#1%etype@enhanced=edge {}=subject");
+  }
+
+  /**
+   * The CoNLL-U comment for a match lists its named nodes, its named
+   * edges, and the variables it set, and leaves out a variable whose
+   * group matched nothing
+   */
+  @Test
+  public void testMatchComment() {
+    // fue yendo, with fue as an AUX of ir
+    SemanticGraph graph = SemanticGraph.valueOf("[yendo-2 aux> fue-1]");
+    IndexedWord fue = graph.getNodeByIndex(1);
+    fue.setLemma("ir");
+    fue.set(CoreAnnotations.CoarseTagAnnotation.class, "AUX");
+    CoNLLUFeatures feats = new CoNLLUFeatures();
+    feats.put("VerbForm", "Ger");
+    graph.getNodeByIndex(2).set(CoreAnnotations.CoNLLUFeats.class, feats);
+
+    SemgrexPattern pattern = compile("{lemma:/ser|ir(x)?/#1%x;cpos:__#1%cpos}=verb . {morphofeatures:{VerbForm:Ger}}=ger");
+    SemgrexMatcher matcher = pattern.matcher(graph);
+    assertTrue(matcher.find());
+    SemgrexMatch match = new SemgrexMatch(pattern, matcher);
+    assertFalse(matcher.find());
+    String name = pattern.toString().trim();
+    assertEquals("# semgrex pattern = |" + name + "| matched at fue-1  ger:yendo-2  verb:fue-1  %cpos:AUX",
+                 SemgrexPattern.matchComment(name, match));
+
+    pattern = compile("{cpos:AUX}=verb <aux=edge {}");
+    matcher = pattern.matcher(graph);
+    assertTrue(matcher.find());
+    name = pattern.toString().trim();
+    assertEquals("# semgrex pattern = |" + name + "| matched at fue-1  verb:fue-1  =edge:aux(yendo-2, fue-1)",
+                 SemgrexPattern.matchComment(name, new SemgrexMatch(pattern, matcher)));
+
+    // an edge of the enhanced graph says so
+    SemanticGraph enhanced = new SemanticGraph(graph);
+    enhanced.addEdge(graph.getNodeByIndex(2), fue, UniversalEnglishGrammaticalRelations.valueOf("aux:pass"), 1.0, false);
+    pattern = compile("{} </aux:pass/@enhanced=edge {}");
+    matcher = pattern.matcher(SemgrexGraphs.of(graph, enhanced));
+    assertTrue(matcher.find());
+    name = pattern.toString().trim();
+    assertEquals("# semgrex pattern = |" + name + "| matched at fue-1  =edge:aux:pass@enhanced(yendo-2, fue-1)",
+                 SemgrexPattern.matchComment(name, new SemgrexMatch(pattern, matcher)));
+  }
+
+  /**
+   * A pattern file has one pattern to a line, with blank lines and
+   * comments skipped, and a line which is not a pattern is an error
+   * naming that line
+   */
+  @Test
+  public void testReadPatterns() {
+    List<SemgrexPattern> patterns = SemgrexPattern.readPatterns(String.join("\n",
+                                                                            "# subjects",
+                                                                            "{} >nsubj {}",
+                                                                            "",
+                                                                            "   ",
+                                                                            "# and objects",
+                                                                            "{} >obj {}",
+                                                                            ""));
+    assertEquals(2, patterns.size());
+    assertEquals(SemgrexPattern.compile("{} >nsubj {}"), patterns.get(0));
+    assertEquals(SemgrexPattern.compile("{} >obj {}"), patterns.get(1));
+
+    // a pattern given on the command line is a file of one line
+    assertEquals(1, SemgrexPattern.readPatterns("{} >nsubj {}").size());
+
+    SemgrexParseException e = assertThrows(SemgrexParseException.class, () ->
+      SemgrexPattern.readPatterns("{} >nsubj {}\n\n{} >obj\n"));
+    assertTrue(e.getMessage(), e.getMessage().contains("line 3"));
+    assertThrows(SemgrexParseException.class, () -> SemgrexPattern.readPatterns("# nothing but a comment\n\n"));
+  }
+
+  /**
+   * The matches of several patterns are put together by sentence, in
+   * corpus order, so that a sentence matched by more than one is
+   * reported once, with the matches of the first pattern first
+   */
+  @Test
+  public void testMatchAllPatterns() {
+    List<CoreMap> sentences = new ArrayList<>();
+    for (String parse : new String[] { "[ate subj>Bill obj>muffins]", "[ran subj>Bill]", "[saw obj>muffins]", "[slept]" }) {
+      CoreMap sentence = new ArrayCoreMap();
+      sentence.set(SemanticGraphCoreAnnotations.BasicDependenciesAnnotation.class, SemanticGraph.valueOf(parse));
+      sentences.add(sentence);
+    }
+    SemgrexPattern objects = SemgrexPattern.compile("{} >obj {}=obj");
+    SemgrexPattern subjects = SemgrexPattern.compile("{} >subj {}=subj");
+    List<Pair<CoreMap, List<SemgrexMatch>>> matches = SemgrexPattern.matchAll(Arrays.asList(objects, subjects), sentences);
+
+    assertEquals(3, matches.size());
+    assertSame(sentences.get(0), matches.get(0).first());
+    assertSame(sentences.get(1), matches.get(1).first());
+    assertSame(sentences.get(2), matches.get(2).first());
+    // the first sentence once, with the object first, as that pattern came first
+    assertEquals(2, matches.get(0).second().size());
+    assertEquals("muffins", matches.get(0).second().get(0).getNode("obj").word());
+    assertEquals("Bill", matches.get(0).second().get(1).getNode("subj").word());
+
+    // the comment of each match names its own pattern
+    String comment = SemgrexPattern.matchComment(matches.get(0).second().get(1).matchedPattern.toString().trim(), matches.get(0).second().get(1));
+    assertTrue(comment, comment.contains(subjects.toString().trim()));
   }
 
   public static void outputBatchResults(SemgrexPattern pattern, List<CoreMap> sentences) {

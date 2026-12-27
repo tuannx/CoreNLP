@@ -47,6 +47,7 @@ import edu.stanford.nlp.ling.CoreAnnotation;
 import edu.stanford.nlp.ling.CoreAnnotations;
 import edu.stanford.nlp.ling.CoreLabel;
 import edu.stanford.nlp.ling.IndexedWord;
+import edu.stanford.nlp.process.Morphology;
 import edu.stanford.nlp.trees.*;
 import edu.stanford.nlp.semgraph.SemanticGraph;
 import edu.stanford.nlp.semgraph.semgrex.SemgrexMatcher;
@@ -63,6 +64,16 @@ import edu.stanford.nlp.util.*;
 public class Mention implements CoreAnnotation<Mention>, Serializable {
 
   private static final long serialVersionUID = -7524485803945717057L;
+
+  /**
+   * The lemma of a token for use with the trained dcoref resources
+   * (the singleton predictor and the coref dictionaries).
+   * Those were built with the older lemmas for possessive pronouns, so this is the
+   * token's lemma passed through {@link Morphology#legacyPossessiveLemma}.
+   */
+  public static String modelLemma(AbstractCoreLabel token) {
+    return Morphology.legacyPossessiveLemma(token.word(), token.tag(), token.lemma());
+  }
 
   public Mention() {
   }
@@ -1197,11 +1208,11 @@ public class Mention implements CoreAnnotation<Mention>, Serializable {
 
     String[] components = new String[4];
 
-    components[0] = headWord.lemma();
+    components[0] = modelLemma(headWord);
 
     if(premodifiers.size() == 0){
-      components[1] = headWord.lemma();
-      components[2] = headWord.lemma();
+      components[1] = modelLemma(headWord);
+      components[2] = modelLemma(headWord);
     } else if(premodifiers.size() == 1){
       ArrayList<AbstractCoreLabel> premod = Generics.newArrayList();
       premod.addAll(premodifiers.get(premodifiers.size()-1));
@@ -1245,7 +1256,7 @@ public class Mention implements CoreAnnotation<Mention>, Serializable {
     String ne = "";
     for(AbstractCoreLabel token : pTokens){
       if(token.index() == headWord.index()){
-        phrase_string.add(token.lemma());
+        phrase_string.add(modelLemma(token));
         ne = "";
 
       } else if( (token.lemma().equals("and") || StringUtils.isPunct(token.lemma()))
@@ -1255,7 +1266,7 @@ public class Mention implements CoreAnnotation<Mention>, Serializable {
 
       } else if(token.index() == headWord.index()-1
           && token.ner().equals(nerString)){
-        phrase_string.add(token.lemma());
+        phrase_string.add(modelLemma(token));
         ne = "";
 
       } else if(!token.ner().equals("O")){
@@ -1265,7 +1276,7 @@ public class Mention implements CoreAnnotation<Mention>, Serializable {
         }
 
       } else {
-        phrase_string.add(token.lemma());
+        phrase_string.add(modelLemma(token));
         ne = "";
       }
     }
@@ -1456,7 +1467,7 @@ public class Mention implements CoreAnnotation<Mention>, Serializable {
           || gr.toString().startsWith("nmod")
           || gr.toString().startsWith("acl")
           || gr.toString().startsWith("advcl"))
-          && !dict.determiners.contains(word.lemma())) {
+          && !dict.determiners.contains(modelLemma(word))) {
         count++;
       }
       // add noun modifier when the mention isn't a NER

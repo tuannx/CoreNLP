@@ -9,7 +9,7 @@
  * to ensure that patterns do not continue to match after they have been
  * applied, or else Tsurgeon will go into an infinite loop.
  *
- * <h3>Description of operations:</h3>
+ * <h2>Description of operations:</h2>
  *
  * <pre>
  * delete name_1 name_2 ... name_m
@@ -109,19 +109,18 @@
  *   indices across things that are not meant to be coindexed.
  * </pre>
  *
- * <h3>Comments: </h3>
+ * <h2>Comments: </h2>
  *
  * For all lines after the first line of the file, the
  * character % introduces a comment that extends to the end of the line.
  * All other intended uses of % must be escaped as \% .
  *
- * <h3>Syntax for trees to be inserted or adjoined:</h3>
+ * <h2>Syntax for trees to be inserted or adjoined:</h2>
  *
  * A tree to be adjoined in can be specified with LISP-like
  * parenthetical-bracketing tree syntax such as those used for the Penn
  * Treebank.  For example, for the NP "the dog" to be inserted you might
  * use the syntax:
- * <p>
  * <blockquote>
  * (NP (Det the) (N dog))
  * </blockquote>
@@ -134,7 +133,6 @@
  * <p>
  * For example, if you wanted to adjoin the adverb "breathlessly" into a
  * VP, you might specify the following auxiliary tree:
- * <p>
  * <blockquote>
  * (VP (Adv breathlessly) VP@ )
  * </blockquote>
@@ -149,7 +147,6 @@
  * (i.e., appear as \=); this escaping will be removed by Tsurgeon.  For
  * example, if you want to insert an NP trace somewhere and coindex it
  * with a node named "antecedent" you might say
- * <p>
  * <blockquote>
  * insert (NP (-NONE- *T*=trace)) node-location
  * coindex trace antecedent $

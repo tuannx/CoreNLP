@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.Serializable;
 import java.util.*;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 
 import edu.stanford.nlp.graph.DirectedMultiGraph;
 import edu.stanford.nlp.ling.CoreAnnotations;
@@ -1104,6 +1105,36 @@ public class UniversalEnglishGrammaticalStructure extends GrammaticalStructure  
   }
 
 
+  /**
+   * A shared amod or compound takes the label that fits the conjunct it
+   * is copied to: a noun conjunct of an adjective is a compound, as
+   * "design" in "architectural and design services", and an adjective
+   * conjunct of a noun is an amod.  "%" counts as a noun whatever its
+   * tag, since PTB tags it JJ in places, as in "the 85 % and 100 %
+   * reserves".
+   */
+  private static GrammaticalRelation modifierForConjunct(GrammaticalRelation relation, IndexedWord conjunct) {
+    String tag = "%".equals(conjunct.word()) ? "NN" : conjunct.tag();
+    if (tag == null) {
+      return relation;
+    }
+    if (relation == ADJECTIVAL_MODIFIER && tag.startsWith("NN")) {
+      return COMPOUND_MODIFIER;
+    }
+    if (relation == COMPOUND_MODIFIER && tag.startsWith("JJ")) {
+      return ADJECTIVAL_MODIFIER;
+    }
+    return relation;
+  }
+
+  private static final Pattern UNSHARED_CONJUNCT_TAG =
+    Pattern.compile("[,.:]|``|''|-LRB-|-RRB-|HYPH|NFP|IN|TO");
+
+  /** Punctuation or a preposition, which a plain conj does not share dependents with */
+  private static boolean isUnsharedConjunct(IndexedWord word) {
+    return word.tag() == null || UNSHARED_CONJUNCT_TAG.matcher(word.tag()).matches();
+  }
+
   private static void treatCC(SemanticGraph sg) {
 
     // Construct a map from tree nodes to the set of typed
@@ -1175,9 +1206,16 @@ public class UniversalEnglishGrammaticalStructure extends GrammaticalStructure  
 
     SemanticGraph sgCopy = sg.makeSoftCopy();
 
-    // find typed deps of form conj(gov,dep)
+    // find typed deps of form conj(gov,dep).  A plain conj, with no
+    // conjunction found for it, counts as well, as in "kills one,
+    // injures 60" or "clouds, beaches, deserts, sunsets, etc", except
+    // when one end is punctuation or a preposition, which comes from
+    // an odd tree, as with the hyphens in "savings - and - loan" or
+    // "in and out of"
     for (SemanticGraphEdge edge: sgCopy.edgeIterable()) {
-      if (UniversalEnglishGrammaticalRelations.getConjs().contains(edge.getRelation())) {
+      if (UniversalEnglishGrammaticalRelations.getConjs().contains(edge.getRelation()) ||
+          (edge.getRelation() == CONJUNCT && !isUnsharedConjunct(edge.getGovernor()) &&
+           !isUnsharedConjunct(edge.getDependent()))) {
         IndexedWord gov = edge.getGovernor();
         IndexedWord dep = edge.getDependent();
 
@@ -1194,7 +1232,7 @@ public class UniversalEnglishGrammaticalStructure extends GrammaticalStructure  
               continue;
             }
 
-            GrammaticalRelation newRel = edge1.getRelation();
+            GrammaticalRelation newRel = modifierForConjunct(edge1.getRelation(), dep);
             //TODO: Do we want to copy case markers here?
             if (newRel != ROOT && newRel != CASE_MARKER) {
               if (rcmodHeads.contains(gov) && rcmodHeads.contains(dep)) {
@@ -1371,6 +1409,12 @@ public class UniversalEnglishGrammaticalStructure extends GrammaticalStructure  
    * a dependency if and only if there is no nsubj associated with the
    * xcomp and there is no other aux dependency.  This accounts for
    * sentences such as "he decided not to" with no following verb.
+   * <br>
+   * An xcomp with no aux or marker, as in "make their fans cheer" or
+   * "painted the door red", gets the obj of the governing verb as its
+   * extra nsubj.  Without an obj a verb xcomp gets none, since the
+   * subject of the governing verb is often the wrong one there: "They
+   * heard about asbestos having questionable properties".
    */
   private static void addExtraNSubj(SemanticGraph sg) {
 
@@ -1407,8 +1451,11 @@ public class UniversalEnglishGrammaticalStructure extends GrammaticalStructure  
         continue;
       }
 
-      if ((modifier.value().equalsIgnoreCase("to") && hasAux) ||
-          (!modifier.value().equalsIgnoreCase("to") && !hasAux)) {
+      if (modifier.value().equalsIgnoreCase("to")) {
+        if (hasAux) {
+          continue;
+        }
+      } else if (!hasAux && objects.isEmpty()) {
         continue;
       }
 

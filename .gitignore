@@ -20,6 +20,9 @@ classes/**
 # generated javadoc
 javadoc/**
 
+# test stdout and stderr
+test-output/**
+
 # arcade-agent artifacts
 arcade-report/
 .arcade-cache/
@@ -27,5 +30,3 @@ arcade-report/
 
 # Maven build directory
 target/
-
-

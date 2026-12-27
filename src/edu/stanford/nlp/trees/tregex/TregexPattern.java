@@ -90,6 +90,7 @@ import edu.stanford.nlp.util.logging.Redwood;
  * The currently supported node-node relations and their symbols are:
  *
  * <table border = "1">
+ * <caption>Node-node relations</caption>
  * <tr><th>Symbol<th>Meaning
  * <tr><td>A &lt;&lt; B <td>A dominates B
  * <tr><td>A &gt;&gt; B <td>A is dominated by B
@@ -359,9 +360,13 @@ public abstract class TregexPattern implements Serializable  {
   /** A logger for this class */
   private static final Redwood.RedwoodChannels log = Redwood.channels(TregexPattern.class);
 
+  /** Whether this node is negated, as in {@code !} before a relation */
   private boolean neg; // = false;
+  /** Whether this node is optional, as in {@code ?} before a relation */
   private boolean opt; // = false;
+  /** The string the pattern was compiled from; only set on the root pattern */
   private String patternString;
+  /** The variables named in the pattern; only set on the root pattern */
   private Set<String> knownVariables;
 
   void negate() {
@@ -477,6 +482,11 @@ public abstract class TregexPattern implements Serializable  {
     return result;
   }
 
+  /**
+   * Returns the string this pattern was compiled from.
+   *
+   * @return The pattern string, or null if this is not the root of a compiled pattern
+   */
   public String pattern() {
     return patternString;
   }
@@ -491,6 +501,12 @@ public abstract class TregexPattern implements Serializable  {
     this.knownVariables = knownVariables;
   }
 
+  /**
+   * Returns the names of the nodes named in the pattern.
+   * Throws NullPointerException if this is not the root of a compiled pattern.
+   *
+   * @return An unmodifiable view of the known variables
+   */
   public Set<String> knownVariables() {
     return Collections.unmodifiableSet(knownVariables);
   }
@@ -504,6 +520,8 @@ public abstract class TregexPattern implements Serializable  {
   /**
    * Print a multi-line representation
    * of the pattern illustrating it's syntax.
+   *
+   * @param pw Where to print
    */
   public void prettyPrint(PrintWriter pw) {
     prettyPrint(pw, 0);
@@ -512,6 +530,8 @@ public abstract class TregexPattern implements Serializable  {
   /**
    * Print a multi-line representation
    * of the pattern illustrating it's syntax.
+   *
+   * @param ps Where to print
    */
   public void prettyPrint(PrintStream ps) {
     prettyPrint(new PrintWriter(new OutputStreamWriter(ps), true));
@@ -589,13 +609,13 @@ public abstract class TregexPattern implements Serializable  {
    * <li> {@code -e <extension>} Only attempt to read files with the given extension. If not provided, will attempt to read all files.</li>
    * <li> {@code -v} print every tree that contains no matches of the specified pattern, but print no matches to the pattern.
    *
-   * <li> {@code -x} Instead of the matched subtree, print the matched subtree's identifying number as defined in <tt>tgrep2</tt>:a
+   * <li> {@code -x} Instead of the matched subtree, print the matched subtree's identifying number as defined in {@code tgrep2}:a
    * unique identifier for the subtree and is in the form s:n, where s is an integer specifying
    * the sentence number in the corpus (starting with 1), and n is an integer giving the order
    * in which the node is encountered in a depth-first search starting with 1 at top node in the
    * sentence tree.
    *
-   * <li> {@code -extract <tree-file>} extracts the subtree s:n specified by <tt>code</tt> from the specified <tt>tree-file</tt>.
+   * <li> {@code -extract <tree-file>} extracts the subtree s:n specified by {@code code} from the specified {@code tree-file}.
    *     Overrides all other behavior of tregex.  Can't specify multiple encodings etc. yet.
    * <li> {@code -extractFile <code-file> <tree-file>} extracts every subtree specified by the subtree codes in
    *     {@code code-file}, which must appear exactly one per line, from the specified {@code tree-file}.
@@ -604,6 +624,10 @@ public abstract class TregexPattern implements Serializable  {
    * <li> {@code -T} causes all trees to be printed as processed (for debugging purposes).  Otherwise only matching nodes are printed.
    * <li> {@code -macros <filename>} filename with macro substitutions to use.  file with tab separated lines original-tab-replacement
    * </ul>
+   *
+   * @param args Command line arguments, as described above
+   * @throws IOException if the {@code -i} or {@code -extractFile} file cannot be read,
+   *   or the {@code -encoding} is not supported
    */
   public static void main(String[] args) throws IOException {
     Timing.startTime();
@@ -960,10 +984,17 @@ public abstract class TregexPattern implements Serializable  {
   } // end class TRegexTreeVisitor
 
 
+  /**
+   * Reads Penn Treebank format trees.  By default, a null nonterminal label
+   * is replaced with the empty string and other labels are kept as is.
+   */
   public static class TRegexTreeReaderFactory implements TreeReaderFactory {
 
     private final TreeNormalizer tn;
 
+    /**
+     * Creates a factory whose normalizer only replaces null nonterminals with the empty string.
+     */
     public TRegexTreeReaderFactory() {
       this(new TreeNormalizer() {
 
@@ -980,6 +1011,11 @@ public abstract class TregexPattern implements Serializable  {
       });
     }
 
+    /**
+     * Creates a factory which uses the given normalizer.
+     *
+     * @param tn The normalizer given to each PennTreeReader
+     */
     public TRegexTreeReaderFactory(TreeNormalizer tn) {
       this.tn = tn;
     }

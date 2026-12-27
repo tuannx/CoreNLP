@@ -63,11 +63,21 @@ public class UniversalDependenciesConverterTest {
 
   /** Run the converter over the fixture, with any extra properties as name, value pairs */
   static String convert(String... properties) throws Exception {
-    File file = IOUtils.writeStringToTempFile(FIXTURE, "convertertest", "UTF-8");
+    return convertFile("conlluFile", FIXTURE, properties);
+  }
+
+  /** Run the converter over the given PTB trees, with any extra properties as name, value pairs */
+  static String convertTrees(String trees, String... properties) throws Exception {
+    return convertFile("treeFile", trees, properties);
+  }
+
+  /** Write the text to a file and run the converter on it as the given kind of input */
+  private static String convertFile(String inputProperty, String text, String... properties) throws Exception {
+    File file = IOUtils.writeStringToTempFile(text, "convertertest", "UTF-8");
     file.deleteOnExit();
     try {
       Properties props = new Properties();
-      props.setProperty("conlluFile", file.getPath());
+      props.setProperty(inputProperty, file.getPath());
       for (int i = 0; i < properties.length; i += 2) {
         props.setProperty(properties[i], properties[i + 1]);
       }
@@ -163,6 +173,63 @@ public class UniversalDependenciesConverterTest {
         "2\t's\tbe\tAUX\tVBZ\tNumber=Sing\t3\tcop\t3:cop\t_",
         "3\tfine\tfine\tADJ\tJJ\t_\t0\troot\t0:root\tSpaceAfter=No"),
         convert("outputRepresentation", "enhanced"));
+  }
+
+  /**
+   * A copula is AUX even where the UPOS mapper cannot tell from the tree:
+   * in "I wonder how big it is" the predicate of the copula is fronted
+   */
+  @Test
+  public void testCopulaIsAux() throws Exception {
+    String output = convertTrees("(ROOT (S (NP (PRP I)) (VP (VBP wonder) (SBAR (WHADJP (WRB how) (JJ big)) (S (NP (PRP it)) (VP (VBZ is))))) (. .)))\n");
+    assertTrue(output, output.contains("6\tis\tbe\tAUX\tVBZ\t_\t4\tcop\t_\t_"));
+  }
+
+  /**
+   * "be" is VERB when it is existential, and AUX otherwise, even when it
+   * heads its clause
+   */
+  @Test
+  public void testBeIsVerbOnlyWhenExistential() throws Exception {
+    String output = convertTrees("(ROOT (S (NP (EX There)) (VP (VBZ is) (NP (NN rain))) (. .)))\n" +
+                                 "(ROOT (SQ (VBZ Is) (NP (EX there)) (NP (DT a) (NN book)) (. ?)))\n" +
+                                 "(ROOT (S (NP (PRP Mine)) (VP (VBD was)) (. .)))\n");
+    assertTrue(output, output.contains("2\tis\tbe\tVERB\tVBZ\t"));
+    assertTrue(output, output.contains("1\tIs\tbe\tVERB\tVBZ\t"));
+    assertTrue(output, output.contains("2\twas\tbe\tAUX\tVBD\t"));
+  }
+
+  /**
+   * "'s" before "been", "got" or "gotten" is "has", but otherwise it is still "be"
+   */
+  @Test
+  public void testContractedHasBeforeBeen() throws Exception {
+    String output = convertTrees("(ROOT (S (NP (PRP He)) (VP (VBZ 's) (VP (VBN been) (ADJP (JJ happy)))) (. .)))\n" +
+                                 "(ROOT (S (NP (PRP He)) (VP (VBZ 's) (VP (VBG going))) (. .)))\n");
+    assertTrue(output, output.contains("2\t's\thave\tAUX\tVBZ\t"));
+    assertTrue(output, output.contains("2\t's\tbe\tAUX\tVBZ\t"));
+
+    output = convertTrees("(ROOT (S (NP (PRP It)) (VP (VBZ 's) (VP (VBN got) (NP (CD four) (NNS wheels)))) (. .)))\n");
+    assertTrue(output, output.contains("2\t's\thave\tAUX\tVBZ\t"));
+  }
+
+  /**
+   * The percent sign is SYM even when PTB tags it JJ
+   */
+  @Test
+  public void testPercentIsSym() throws Exception {
+    String output = convertTrees("(ROOT (S (NP (PRP It)) (VP (VBD rose) (NP (CD 5) (JJ %))) (. .)))\n");
+    assertTrue(output, output.contains("4\t%\t%\tSYM\tJJ\t"));
+  }
+
+  @Test
+  public void testAdverbHeadOfADVPIsAdv() throws Exception {
+    // "down" is tagged IN here, as it often is in the PTB, but it heads
+    // its ADVP, so it is an adverb.  "up" in a PP is still an adposition
+    String output = convertTrees("(ROOT (S (NP (DT The) (NNP Dow)) (VP (VBD was) (ADVP (IN down) (NP (CD 80.53) (NNS points)))) (. .)))\n" +
+                                 "(ROOT (S (NP (PRP He)) (VP (VBD walked) (PP (IN up) (NP (DT the) (NN hill)))) (. .)))\n");
+    assertTrue(output, output.contains("4\tdown\tdown\tADV\tIN\t_\t0\troot\t_\t_"));
+    assertTrue(output, output.contains("3\tup\tup\tADP\tIN\t_\t5\tcase\t_\t_"));
   }
 
   @Test

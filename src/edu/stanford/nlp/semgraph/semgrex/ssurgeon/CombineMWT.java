@@ -7,8 +7,8 @@ import java.util.List;
 
 import edu.stanford.nlp.ling.CoreAnnotations;
 import edu.stanford.nlp.ling.IndexedWord;
-import edu.stanford.nlp.semgraph.SemanticGraph;
-import edu.stanford.nlp.semgraph.semgrex.SemgrexMatcher;
+import edu.stanford.nlp.semgraph.semgrex.SemgrexGraphs;
+import edu.stanford.nlp.semgraph.semgrex.SemgrexMatch;
 import edu.stanford.nlp.util.StringUtils;
 
 
@@ -24,10 +24,18 @@ import edu.stanford.nlp.util.StringUtils;
  * @author John Bauer
  */
 public class CombineMWT extends SsurgeonEdit {
+  /** The name of this operation in an Ssurgeon edit string */
   public static final String LABEL = "combineMWT";
   final List<String> names;
   final String word;
 
+  /**
+   * Creates a CombineMWT for the given nodes.
+   *
+   * @param names the names of the nodes to combine; the list is copied
+   * @param word the text of the MWT, or null or empty to concatenate the words
+   * @throws SsurgeonParseException if there are fewer than two names
+   */
   public CombineMWT(List<String> names, String word) {
     this.names = new ArrayList<>(names);
     this.word = word;
@@ -59,13 +67,18 @@ public class CombineMWT extends SsurgeonEdit {
 
   /**
    * Combine the nodes named in the expression, as long as they are all in a row
+   *<br>
+   * The words of a token are the words of the basic graph.  The graphs
+   * share their words, so the MWT is seen in all of them.  An empty or
+   * copy word, such as one found only in the enhanced graph, is part of
+   * no token, so a match which names one is left alone.
    */
   @Override
-  public boolean evaluate(SemanticGraph sg, SemgrexMatcher sm) {
+  public boolean evaluate(SemgrexGraphs graphs, SemgrexMatch sm) {
     List<IndexedWord> nodes = new ArrayList<>();
     for (String name : names) {
       IndexedWord node = sm.getNode(name);
-      if (node == null) {
+      if (node == null || node.getEmptyIndex() != 0 || node.copyCount() != 0) {
         return false;
       }
       nodes.add(node);
@@ -90,7 +103,7 @@ public class CombineMWT extends SsurgeonEdit {
     boolean changed = false;
     int startIndex = nodes.get(0).index();
     int endIndex = nodes.get(nodes.size() - 1).index();
-    for (IndexedWord vertex : sg.vertexSet()) {
+    for (IndexedWord vertex : graphs.getDefault().vertexSet()) {
       if (vertex.index() >= startIndex && vertex.index() <= endIndex) {
         if (!vertex.containsKey(CoreAnnotations.IsMultiWordTokenAnnotation.class) ||
             !vertex.get(CoreAnnotations.IsMultiWordTokenAnnotation.class)) {
@@ -116,6 +129,6 @@ public class CombineMWT extends SsurgeonEdit {
       }
     }
 
-    return false;
+    return changed;
   }
 }

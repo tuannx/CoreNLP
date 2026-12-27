@@ -31,7 +31,15 @@ import java.math.BigInteger;
 import java.net.*;
 import javax.net.ssl.*;
 import java.nio.ByteBuffer;
+import java.nio.channels.SeekableByteChannel;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.LinkOption;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardOpenOption;
+import java.nio.file.attribute.FileAttribute;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.security.*;
 import java.security.cert.CertificateException;
 import java.util.*;
@@ -39,6 +47,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 import static edu.stanford.nlp.pipeline.StanfordCoreNLP.CUSTOM_ANNOTATOR_PREFIX;
@@ -49,6 +58,25 @@ import static java.net.HttpURLConnection.*;
 
 /**
  * This class creates a server that runs a new Java annotator in each thread.
+ *<br>
+ * Requests may set most pipeline properties, such as {@code annotators}, {@code outputFormat},
+ * or tokenizer options.  Some settings are reserved for whoever runs the server, since a client
+ * choosing them could read files, run programs, or construct classes on the server.  A request
+ * may not set:
+ * <ul>
+ *   <li>URLs, such as {@code pos.model=http://...}</li>
+ *   <li>class names, such as {@code customAnnotatorClass.*} or {@code outputSerializer}</li>
+ *   <li>the Charniak parser settings, which run a program</li>
+ *   <li>paths to files on the server, in the properties which name models, dictionaries, rules,
+ *       and other files, such as {@code pos.model} or {@code regexner.mapping}</li>
+ * </ul>
+ * A value identical to the server's own setting is always accepted.
+ *<br>
+ * To offer clients a choice of custom local models or other resources, package them in a jar
+ * and add it to the server's classpath, for example {@code jar cf mymodels.jar models/}.
+ * Clients can then name them as {@code models/...}, just like the models in the CoreNLP models
+ * jars.  To make a local file the default for every request, set it in the server's own
+ * properties, such as with {@code -serverProperties}.
  *
  * @author Gabor Angeli
  * @author Arun Chaganty
@@ -82,8 +110,10 @@ public class StanfordCoreNLPServer implements Runnable {
   @ArgumentParser.Option(name="preload", gloss="Cache all default annotators (if no list provided), or optionally " +
       "provide comma separated list of annotators to preload (e.g. tokenize,ssplit,pos)")
   protected static String preloadedAnnotators = null;
-  @ArgumentParser.Option(name="serverProperties", gloss="Default properties file for server's StanfordCoreNLP instance")
+  @ArgumentParser.Option(name="serverProperties", gloss="Default properties file for server's StanfordCoreNLP instance.  Unlike request properties, these may name local model and resource files")
   protected static String serverPropertiesPath = null;
+  @ArgumentParser.Option(name="corsOrigins", gloss="Comma separated web origins, such as https://myapp.example, whose pages may read this server's responses from a browser.  * allows any origin.  By default no other origin may")
+  protected static String corsOrigins = null;
   @ArgumentParser.Option(name="maxCharLength", gloss="Max length string that will be processed (non-positive means no limit)")
   protected static int maxCharLength = 100000;
   @ArgumentParser.Option(name="blockList", gloss="A file containing subnets that should be forbidden from accessing the server. Each line is a subnet. They are specified as an IPv4 address followed by a slash followed by how many leading bits to maintain as the subnet mask. E.g., '54.240.225.0/24'.")
@@ -213,20 +243,13 @@ public class StanfordCoreNLPServer implements Runnable {
     // this way if multiple servers running can shut them all down with different ids
     String shutdownKeyFileName;
     if (props != null && props.getProperty("server_id") != null) {
-      shutdownKeyFileName = "corenlp.shutdown." + props.getProperty("server_id");
+      shutdownKeyFileName = SHUTDOWN_KEY_FILE + "." + props.getProperty("server_id");
     } else {
-      shutdownKeyFileName = "corenlp.shutdown";
+      shutdownKeyFileName = SHUTDOWN_KEY_FILE;
     }
-    String tmpDir = System.getProperty("java.io.tmpdir");
-    File tmpFile = new File(tmpDir + File.separator + shutdownKeyFileName);
-    tmpFile.deleteOnExit();
-    if (tmpFile.exists()) {
-      if (!tmpFile.delete()) {
-        throw new IllegalStateException("Could not delete shutdown key file");
-      }
-    }
-    this.shutdownKey = new BigInteger(130, new Random()).toString(32);
-    IOUtils.writeStringToFile(shutdownKey, tmpFile.getPath(), "utf-8");
+    this.shutdownKey = new BigInteger(130, new SecureRandom()).toString(32);
+    Path keyFile = writeShutdownKey(Paths.get(System.getProperty("java.io.tmpdir")), shutdownKeyFileName, shutdownKey);
+    keyFile.toFile().deleteOnExit();
     // set status port
     if (props != null && props.containsKey("status_port")) {
       this.statusPort = Integer.parseInt(props.getProperty("status_port"));
@@ -245,6 +268,61 @@ public class StanfordCoreNLPServer implements Runnable {
           warn("Could not parse subnet: " + subnet);
         }
       }
+    }
+  }
+
+  /**
+   * The name of the shutdown key file in {@code java.io.tmpdir}.
+   * With {@code -server_id NAME}, the server uses this name followed by {@code .NAME} instead.
+   */
+  static final String SHUTDOWN_KEY_FILE = "corenlp.shutdown";
+
+  /**
+   * Writes the shutdown key to a new file {@code fileName} in {@code dir}, and returns the file's path.
+   *<br>
+   * The file is readable only by the user running the server, where the file system supports
+   * POSIX permissions.  It is created and opened in one step, and never through an existing
+   * file or symlink, so that another user sharing {@code dir} cannot redirect the write to a
+   * file of their choosing.  A file already at {@code fileName} is removed first.
+   *<br>
+   * If that is not possible, for example because another user created it in a shared
+   * {@code /tmp}, this throws rather than writing the key anywhere else, so the key is always
+   * where the documentation says it is.  The message suggests {@code -server_id}, which gives
+   * the server a different file name.
+   *
+   * @param dir The directory for the key file, normally {@code java.io.tmpdir}
+   * @param fileName The name to use, such as {@code corenlp.shutdown}
+   * @param key The shutdown key
+   * @return The path of the file holding the key, which is always {@code dir/fileName}
+   * @throws IOException if the key file could not be created
+   */
+  static Path writeShutdownKey(Path dir, String fileName, String key) throws IOException {
+    FileAttribute<?>[] ownerOnly;
+    if (Files.getFileStore(dir).supportsFileAttributeView("posix")) {
+      ownerOnly = new FileAttribute<?>[] { PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rw-------")) };
+    } else {
+      ownerOnly = new FileAttribute<?>[0];
+    }
+    byte[] contents = key.getBytes(StandardCharsets.UTF_8);
+
+    Path path = dir.resolve(fileName);
+    try {
+      // removes a symlink itself rather than its target
+      Files.deleteIfExists(path);
+      try (SeekableByteChannel channel = Files.newByteChannel(path, EnumSet.of(StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE), ownerOnly)) {
+        channel.write(ByteBuffer.wrap(contents));
+      }
+      return path;
+    } catch (IOException e) {
+      String owner = "";
+      try {
+        owner = " (owned by " + Files.getOwner(path, LinkOption.NOFOLLOW_LINKS).getName() + ")";
+      } catch (IOException | UnsupportedOperationException ownerException) {
+        // the owner is only a hint, so leave it out if it is not available
+      }
+      throw new IOException("Could not create the shutdown key file " + path + owner + ": " + e +
+                            "  Remove it, or start the server with a different -server_id NAME to use " +
+                            dir.resolve(SHUTDOWN_KEY_FILE + ".NAME") + " instead", e);
     }
   }
 
@@ -474,6 +552,354 @@ public class StanfordCoreNLPServer implements Runnable {
     }
   }
 
+  /** Matches values with a URL scheme separator, such as {@code http://} or {@code jar:http://} */
+  private static final Pattern URL_RESOURCE = Pattern.compile("://");
+
+  /**
+   * Matches a UNC network path such as {@code \\host\share} or {@code //host/share},
+   * possibly as one entry of a comma separated list.
+   *<br>
+   * The host has to look like a host name followed by a separator and a share, so that
+   * regexes such as {@code \.|[!?]} or {@code \d+\.\d+} are not mistaken for UNC paths.
+   * Those matter because {@link StringUtils#decodeMap} keeps the backslash escapes of JSON
+   * strings, so a client sending {@code \.|[!?]} has it arrive as {@code \\.|[!?]}.
+   * Repeated separators are allowed since Windows collapses them.
+   */
+  private static final Pattern UNC_PATH = Pattern.compile("(^|[\\s,;])[\\\\/]{2,}[A-Za-z0-9._?-]+[\\\\/]+[^\\\\/\\s,;]");
+
+  /**
+   * Returns true if {@code value} names a remote resource: a URL, or, if {@code checkUncPaths}
+   * is set, a UNC network path.
+   *<br>
+   * UNC paths only reach the network on Windows.  Elsewhere, {@code \\host\share} is an
+   * ordinary relative file name and {@code //host/share} is a local path.
+   *
+   * @param value A property value sent by a client
+   * @param checkUncPaths Whether to treat UNC paths as remote, which the server does on Windows
+   * @return true if the value should be refused as a remote resource
+   */
+  static boolean namesRemoteResource(String value, boolean checkUncPaths) {
+    return URL_RESOURCE.matcher(value).find() || (checkUncPaths && UNC_PATH.matcher(value).find());
+  }
+
+  /** Whether UNC paths are checked by {@link #namesRemoteResource} on this platform */
+  private static final boolean CHECK_UNC_PATHS = File.separatorChar == '\\';
+
+  // Properties which name files.
+  //
+  // Annotators read models, dictionaries, rules, and other resources from paths in their
+  // properties, and the loaders accept any path on the server's file system as well as
+  // resources on the classpath.  If a client could choose those paths, it could have the
+  // server deserialize a local file it managed to put there, read /dev/zero until the server
+  // runs out of memory, or read the first line of any file the server can read, since some
+  // loaders quote a line they cannot parse in an error message which goes back to the client.
+  //
+  // So for the properties which name files, checkClientProperties refuses values naming a
+  // file on the server (see namesServerFile), while still accepting the resources packaged in
+  // jars on the classpath, such as the CoreNLP models.  Other properties are not checked, so a
+  // value such as "ner" or "." is not refused just because a file or directory of that name
+  // exists where the server runs.
+  //
+  // There is no central list of which properties name files, so this recognizes them by name.
+  // A new annotator property which names a file is covered if its name ends in one of the
+  // FILE_PROPERTY_SUFFIX forms, such as .model, .rules, or ...File.  Otherwise, add it to
+  // FILE_PROPERTIES.
+  //
+  // That makes the names the weak point: a new property which names a file but does not fit
+  // the pattern, and is not added to FILE_PROPERTIES, would quietly bring the problems above
+  // back.  A sturdier design, not implemented yet, would check the files themselves rather
+  // than the property names:
+  //
+  //  - While the server builds annotators from a request's properties, it sets a thread-local
+  //    flag, and clears it afterwards, including when construction fails.  Annotators are
+  //    built on the request thread, so a thread-local reaches the loaders.
+  //  - The IOUtils open helpers (getInputStreamFromURLOrClasspathOrFileSystem,
+  //    readerFromString, the readObject helpers, and so on) check that flag, and while it is
+  //    set they only open jar resources and paths from the server's own properties.
+  //  - Loaders which open files themselves (new FileInputStream, new FileReader,
+  //    Files.readAllLines, and so on) would bypass that check, so those in the packages the
+  //    server can reach move to IOUtils, and a test fails on any new direct file access there.
+  //
+  // A cautious first step is a mode in which IOUtils only logs the filesystem paths it opens
+  // while the flag is set, to compare this name-based check against real use before refusing
+  // anything.  The name-based check can stay alongside it as a second layer.
+
+  /**
+   * Matches the last part of a property name whose value is a file or directory, such as
+   * {@code pos.model}, {@code regexner.mapping}, {@code tokensregex.rules},
+   * {@code openie.affinity_models}, {@code segment.serDictionary},
+   * {@code quote.attribution.familyWordsFile}, or {@code sutime.binder.1.xml}.  Only the last
+   * part is matched, so this also covers annotators with names of their own.
+   */
+  private static final Pattern FILE_PROPERTY_SUFFIX = Pattern.compile(
+    "(?:[a-z0-9]+_)*(?:model|models|file|files|mapping|rules|dict|dictionary|lexicon|dir|directory|path|executable|xml|" +
+    "loadClassifier[0-9]*|loadAuxClassifier|loadJarClassifier|mixedcasefile|wikidict|filelist|singletonPredictor)" +
+    "|[a-z][A-Za-z0-9]*(?:Model|Models|File|Files|Path|Mapping|Rules|Dict|Dictionary|Lexicon|Dir|Directory)");
+
+  /** Names of dictionaries which dcoref and coref read from files, under {@code dcoref.} and {@code coref.} */
+  private static final List<String> COREF_DICTIONARIES = Arrays.asList(
+    "states", "demonym", "animate", "inanimate", "male", "neutral", "female", "plural", "singular",
+    "big.gender.number", "countries", "states.provinces", "dictlist", "dictpmi", "signatures");
+
+  /**
+   * Properties whose values are files or directories but whose names do not follow
+   * {@link #FILE_PROPERTY_SUFFIX}.
+   */
+  private static final Set<String> FILE_PROPERTIES = new HashSet<>(Arrays.asList(
+    "kbp.semgrex", "kbp.tokensregex",
+    "dcoref.mentionFinder.props", "dcoref.singleton.predictor", "dcoref.conll.output", "dcoref.score.output", "dcoref.dist.cmd",
+    "dcoref.conll.scorer", "dcoref.dist.workdir", "dcoref.ace2004", "dcoref.ace2005", "dcoref.conll2011",
+    "coref.data", "coref.trainData", "coref.devData", "coref.testData", "coref.scorer",
+    "coref.path.serialized", "coref.path.word2vec", "coref.path.word2vecSerialized", "coref.statistical.wordCounts"));
+  static {
+    for (String dictionary : COREF_DICTIONARIES) {
+      FILE_PROPERTIES.add("dcoref." + dictionary);
+      FILE_PROPERTIES.add("coref." + dictionary);
+    }
+  }
+
+  /**
+   * Returns true if the value of property {@code key} names a file or directory which an
+   * annotator will read, such as a model, a dictionary, or a rules file.
+   */
+  static boolean isFileProperty(String key) {
+    if (FILE_PROPERTIES.contains(key)) {
+      return true;
+    }
+    return FILE_PROPERTY_SUFFIX.matcher(key.substring(key.lastIndexOf('.') + 1)).matches();
+  }
+
+  /** Matches a {@code ..} path segment */
+  private static final Pattern PARENT_SEGMENT = Pattern.compile("(^|[/\\\\])\\.\\.([/\\\\]|$)");
+
+  /**
+   * Returns true if {@code name} is a resource packaged in a jar on the server's classpath.
+   * Names are tried the same ways {@link IOUtils} tries them: as given, with backslashes
+   * turned into slashes, and with repeated slashes collapsed.
+   */
+  private static boolean isJarResource(String name) {
+    String slashes = name.replace('\\', '/');
+    String[] candidates = { name, slashes, slashes.replaceAll("/+", "/") };
+    ClassLoader[] loaders = { Thread.currentThread().getContextClassLoader(), IOUtils.class.getClassLoader() };
+    for (ClassLoader loader : loaders) {
+      if (loader == null) {
+        continue;
+      }
+      for (String candidate : candidates) {
+        URL url = loader.getResource(candidate);
+        if (url != null) {
+          return "jar".equals(url.getProtocol());
+        }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Returns true if a loader given {@code name} would read from the server's file system,
+   * or if {@code name} is shaped like a path out of the jars on the classpath.
+   *<br>
+   * Absolute paths and paths with a {@code ..} segment count whether or not they exist,
+   * so that the answer does not tell a client which files exist on the server.
+   * Relative names count if they exist.  Classpath resources which come from a directory
+   * rather than a jar also count, since a directory such as {@code .} on the classpath
+   * would otherwise expose the files under it.
+   */
+  static boolean namesServerFile(String name) {
+    if (name.isEmpty()) {
+      return false;
+    }
+    if (PARENT_SEGMENT.matcher(name).find()) {
+      return true;
+    }
+    if (isJarResource(name)) {
+      return false;
+    }
+    File file = new File(name);
+    return file.isAbsolute() || file.exists();
+  }
+
+  /**
+   * URL parameters which are free text rather than paths, and therefore exempt from
+   * {@link #checkClientProperties}.  For example, a tokensregex pattern may legitimately
+   * describe a URL.
+   */
+  private static final Set<String> FREE_TEXT_PARAMS = Collections.singleton("pattern");
+
+  /**
+   * Thrown by {@link #checkClientProperties} so the handlers can report the problem to the
+   * client as bad input.
+   */
+  private static class RejectedPropertyException extends IOException {
+    private static final long serialVersionUID = 1L;
+
+    RejectedPropertyException(String message) {
+      super(message);
+    }
+  }
+
+  /**
+   * Matches a fully qualified Java class name such as {@code java.io.FileOutputStream}
+   * or {@code edu.stanford.nlp.ling.CoreAnnotations$TextAnnotation}.
+   */
+  private static final Pattern CLASS_NAME = Pattern.compile("[A-Za-z_$][\\w$]*(\\.[A-Za-z_$][\\w$]*)+");
+
+  /** Separators used in properties which hold lists of values */
+  private static final Pattern LIST_SEPARATOR = Pattern.compile("[,;\\s]+");
+
+  /**
+   * Properties which may name {@link ProtobufAnnotationSerializer} in a request.
+   * The server only exchanges protobuf with clients, and clients such as Stanza send it explicitly.
+   */
+  private static final Set<String> SERIALIZER_PROPS = new HashSet<>(Arrays.asList("serializer", "inputSerializer", "outputSerializer"));
+
+  /**
+   * Returns true if {@code name} is a class on the server's classpath.
+   * The class is looked up without being initialized.
+   * Nested classes are also tried in dotted form, eg {@code a.b.Outer.Inner} for {@code a.b.Outer$Inner},
+   * since some loaders accept either.
+   */
+  private static boolean isLoadableClass(String name) {
+    ClassLoader loader = StanfordCoreNLPServer.class.getClassLoader();
+    String candidate = name;
+    while (true) {
+      try {
+        Class.forName(candidate, false, loader);
+        return true;
+      } catch (ClassNotFoundException | LinkageError e) {
+        int lastDot = candidate.lastIndexOf('.');
+        if (lastDot < 0) {
+          return false;
+        }
+        candidate = candidate.substring(0, lastDot) + '$' + candidate.substring(lastDot + 1);
+      }
+    }
+  }
+
+  /**
+   * Returns true if a client may not set {@code key} to {@code value} because it
+   * configures the Charniak parser.
+   *<br>
+   * With {@code parse.type=charniak}, the parse annotator runs {@code parse.model} as a program,
+   * with {@code parse.executable} as its working directory, and gives it a file of the request
+   * text.  A client which could choose those settings could run any program on the server,
+   * such as {@code /bin/sh} with a command in the text.  So only the server may configure
+   * Charniak: a client may not select it with {@code parse.type}, may not set
+   * {@code parse.executable}, and may not change {@code parse.model} for a request which runs Charniak.
+   *<br>
+   * {@code parse.type=stanford} is always accepted.  On a server configured for Charniak,
+   * a client can send it, along with a {@code parse.model} of its choosing, to use the
+   * Stanford parser for that request instead.
+   *
+   * @param key A property name sent by the client
+   * @param value Its value
+   * @param requestUsesCharniak Whether this request runs the Charniak parser; see {@link #requestUsesCharniak}
+   */
+  private static boolean isServerOnlyParserSetting(String key, String value, boolean requestUsesCharniak) {
+    switch (key) {
+      case "parse.type":
+        return !value.trim().equalsIgnoreCase("stanford");
+      case "parse.executable":
+        return true;
+      case "parse.model":
+        return requestUsesCharniak;
+      default:
+        return false;
+    }
+  }
+
+  /**
+   * Returns true if this request will run the Charniak parser: the request asks for
+   * {@code parse.type=charniak}, or it does not set {@code parse.type} and the server is
+   * configured for Charniak.  With {@code resetDefault=true} the server's own settings are
+   * dropped, so only the request counts.  As when the properties are merged,
+   * {@code properties=} takes precedence over plain URL parameters.
+   */
+  private boolean requestUsesCharniak(Map<String, String> urlParams, Map<String, String> urlProperties) {
+    boolean resetDefault = urlParams.getOrDefault("resetDefault", "false").equalsIgnoreCase("true");
+    String parseType = urlProperties.get("parse.type");
+    if (parseType == null) {
+      parseType = urlParams.get("parse.type");
+    }
+    if (parseType == null && !resetDefault) {
+      parseType = defaultProps.getProperty("parse.type");
+    }
+    return parseType != null && parseType.trim().equalsIgnoreCase("charniak");
+  }
+
+  /**
+   * Rejects client-supplied properties which point at a remote resource or name a Java class.
+   *<br>
+   * Many annotators take a model or dictionary path from their properties, and the loaders
+   * for those will download URLs and Java-deserialize whatever comes back.  If a client
+   * could set {@code pos.model=http://...}, it could make the server deserialize an
+   * arbitrary object graph.  Paths on the server's own file system and classpath are
+   * still accepted.
+   *<br>
+   * Other properties, such as {@code customAnnotatorClass.*}, {@code outputSerializer}, and
+   * {@code customOutputter}, name classes which are constructed by reflection, so a client
+   * could otherwise construct arbitrary classes on the server.  Custom annotators and other
+   * classes are configured by whoever runs the server, for example with {@code -serverProperties}.
+   * Clients can then use a custom annotator by listing its name in {@code annotators}.
+   *<br>
+   * The Charniak parser settings run a program on the server, so they are also left to whoever
+   * runs the server.  See {@link #isServerOnlyParserSetting}.
+   *<br>
+   * The properties which name models, dictionaries, rules, and other files, as recognized by
+   * {@link #isFileProperty}, may not name files on the server's file system.  Otherwise a client
+   * could have the server deserialize a local file, read {@code /dev/zero} until it runs out of
+   * memory, or quote a line of any file back in an error message.  Clients may still choose among
+   * the models and other resources packaged in jars on the server's classpath, such as
+   * {@code edu/stanford/nlp/models/...}.  See {@link #namesServerFile}.
+   *<br>
+   * A value identical to the one the server was started with is always accepted,
+   * so clients which resend the server's own settings still work.
+   *
+   * @param clientProps Properties as sent by the client, before they are merged with the server defaults
+   * @param requestUsesCharniak Whether this request runs the Charniak parser
+   * @throws RejectedPropertyException if any value names a remote resource, a class, or a file on the server, or configures the Charniak parser
+   */
+  private void checkClientProperties(Map<String, String> clientProps, boolean requestUsesCharniak) throws RejectedPropertyException {
+    for (Map.Entry<String, String> entry : clientProps.entrySet()) {
+      String key = entry.getKey();
+      String value = entry.getValue();
+      if (value == null || FREE_TEXT_PARAMS.contains(key) || value.equals(defaultProps.getProperty(key))) {
+        continue;
+      }
+      if (isServerOnlyParserSetting(key, value, requestUsesCharniak)) {
+        throw new RejectedPropertyException("The server does not accept Charniak parser settings in request properties: " +
+                                            key + "=" + value +
+                                            "  The Charniak parser runs a program, so it must be configured in the server's own properties, such as with -serverProperties");
+      }
+      if (namesRemoteResource(value, CHECK_UNC_PATHS)) {
+        throw new RejectedPropertyException("The server does not accept URLs or network paths in request properties: " +
+                                            key + "=" + value);
+      }
+      if (SERIALIZER_PROPS.contains(key) && value.trim().equals(ProtobufAnnotationSerializer.class.getName())) {
+        continue;
+      }
+      for (String piece : LIST_SEPARATOR.split(value.trim())) {
+        if (CLASS_NAME.matcher(piece).matches() && isLoadableClass(piece)) {
+          throw new RejectedPropertyException("The server does not accept class names in request properties: " +
+                                              key + "=" + value +
+                                              "  Custom annotators and other classes must be set in the server's own properties, such as with -serverProperties");
+        }
+      }
+      if (isFileProperty(key)) {
+        // check the whole value as well as its pieces, since a path may contain spaces or commas
+        List<String> paths = new ArrayList<>(Arrays.asList(LIST_SEPARATOR.split(value.trim())));
+        paths.add(value.trim());
+        for (String path : paths) {
+          if (namesServerFile(path)) {
+            throw new RejectedPropertyException("The server does not accept file system paths in request properties: " +
+                                                key + "=" + value +
+                                                "  Models and other files must be packaged in a jar on the server's classpath or set in the server's own properties, such as with -serverProperties");
+          }
+        }
+      }
+    }
+  }
+
   /**
    * Parse the parameters of a connection into a CoreNLP properties file that can be passed into
    * {@link StanfordCoreNLP}, and used in the I/O stages.
@@ -482,8 +908,9 @@ public class StanfordCoreNLPServer implements Runnable {
    * @return A {@link Properties} object corresponding to a combination of default and passed properties.
    *
    * @throws UnsupportedEncodingException Thrown if we could not decode the key/value pairs with UTF-8.
+   * @throws RejectedPropertyException Thrown if a property value names a URL, network path, class, or file on the server, or configures the Charniak parser
    */
-  private Properties getProperties(HttpExchange httpExchange) throws UnsupportedEncodingException {
+  private Properties getProperties(HttpExchange httpExchange) throws IOException {
     Map<String, String> urlParams = getURLParams(httpExchange.getRequestURI());
 
     // Load the default properties if resetDefault is false
@@ -513,6 +940,11 @@ public class StanfordCoreNLPServer implements Runnable {
     } else if (urlParams.containsKey("props")) {
       urlProperties = StringUtils.decodeMap(URLDecoder.decode(urlParams.get("props"), "UTF-8"));
     }
+
+    // both plain URL parameters and the properties= map become pipeline properties
+    boolean usesCharniak = requestUsesCharniak(urlParams, urlProperties);
+    checkClientProperties(urlProperties, usesCharniak);
+    checkClientProperties(urlParams, usesCharniak);
 
     // check to see if a specific language was set, use language specific properties
     String language = urlParams.getOrDefault("pipelineLanguage", urlProperties.getOrDefault("pipelineLanguage", "default"));
@@ -624,13 +1056,55 @@ public class StanfordCoreNLPServer implements Runnable {
     httpExchange.close();
   }
 
+  /**
+   * Returns the value for the {@code Access-Control-Allow-Origin} header of a response to a
+   * request from {@code origin}, or null if that origin may not read the response.
+   *
+   * @param origin The request's {@code Origin} header, or null if it had none
+   * @param allowedOrigins The {@code -corsOrigins} setting: comma separated origins, where {@code *} means any origin
+   * @return {@code *} if any origin is allowed, {@code origin} if it is listed, and null otherwise
+   */
+  static String allowedCorsOrigin(String origin, String allowedOrigins) {
+    if (allowedOrigins == null) {
+      return null;
+    }
+    for (String allowed : allowedOrigins.split("[,\\s]+")) {
+      // origins never end in a slash, but a URL copied from a browser might
+      while (allowed.endsWith("/")) {
+        allowed = allowed.substring(0, allowed.length() - 1);
+      }
+      if (allowed.equals("*")) {
+        return "*";
+      }
+      if (origin != null && !allowed.isEmpty() && allowed.equalsIgnoreCase(origin)) {
+        return origin;
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Adds CORS headers to the response if the request's origin is allowed by {@code -corsOrigins}.
+   *<br>
+   * A browser only lets a web page read a response from a server on another origin if these
+   * headers allow it.  By default no other origin is allowed, so that an arbitrary web page
+   * cannot read the responses of a server it reaches through a visitor's browser, such as a
+   * server on the visitor's own machine.  Clients which are not browsers, such as Stanza,
+   * {@code curl}, or the Java client, do not look at these headers at all.
+   */
   private static void setHttpExchangeResponseHeaders(HttpExchange httpExchange) {
-    // Set common response headers
-    httpExchange.getResponseHeaders().add("Access-Control-Allow-Origin", "*");
-    httpExchange.getResponseHeaders().add("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
-    httpExchange.getResponseHeaders().add("Access-Control-Allow-Headers", "*");
-    httpExchange.getResponseHeaders().add("Access-Control-Allow-Credentials", "true");
-    httpExchange.getResponseHeaders().add("Access-Control-Allow-Credentials-Header", "*");
+    String allowed = allowedCorsOrigin(httpExchange.getRequestHeaders().getFirst("Origin"), corsOrigins);
+    if (allowed == null) {
+      return;
+    }
+    Headers headers = httpExchange.getResponseHeaders();
+    headers.add("Access-Control-Allow-Origin", allowed);
+    if (!allowed.equals("*")) {
+      // the header depends on the request's origin, so caches must not share it between origins
+      headers.add("Vary", "Origin");
+    }
+    headers.add("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
+    headers.add("Access-Control-Allow-Headers", "*");
   }
 
 
@@ -805,8 +1279,10 @@ public class StanfordCoreNLPServer implements Runnable {
 
   /**
    * Sending the appropriate shutdown key will gracefully shut down the server.
-   * This key is, by default, saved into the local file /tmp/corenlp.shutdown on the
-   * machine the server was run from.
+   * This key is, by default, saved into the local file corenlp.shutdown in
+   * {@code java.io.tmpdir}, such as /tmp/corenlp.shutdown, on the machine the server was run
+   * from.  The file is readable only by the user running the server.
+   * See {@link #writeShutdownKey}.
    */
   protected class ShutdownHandler implements HttpHandler {
     @Override
@@ -815,7 +1291,9 @@ public class StanfordCoreNLPServer implements Runnable {
       httpExchange.getResponseHeaders().set("Content-type", "text/plain");
       boolean doExit = false;
       String response = "Invalid shutdown key\n";
-      if (urlParams.containsKey("key") && urlParams.get("key").equals(shutdownKey)) {
+      // compare in constant time, so response times do not reveal how much of a guess was right
+      if (urlParams.containsKey("key") &&
+          MessageDigest.isEqual(urlParams.get("key").getBytes(StandardCharsets.UTF_8), shutdownKey.getBytes(StandardCharsets.UTF_8))) {
         response = "Shutdown successful!\n";
         doExit = true;
       }
@@ -1044,6 +1522,10 @@ public class StanfordCoreNLPServer implements Runnable {
             return;
           }
         }
+      } catch (RejectedPropertyException e) {
+        warn(e.getMessage());
+        respondBadInput(e.getMessage(), httpExchange);
+        return;
       } catch (Exception e) {
         warn(e);
         respondError("Could not handle incoming annotation", httpExchange);
@@ -1140,7 +1622,14 @@ public class StanfordCoreNLPServer implements Runnable {
       }
       setHttpExchangeResponseHeaders(httpExchange);
 
-      Properties props = getProperties(httpExchange);
+      Properties props;
+      try {
+        props = getProperties(httpExchange);
+      } catch (RejectedPropertyException e) {
+        warn(e.getMessage());
+        respondBadInput(e.getMessage(), httpExchange);
+        return;
+      }
 
       if (authenticator != null && !authenticator.test(props)) {
         respondUnauthorized(httpExchange);
@@ -1268,7 +1757,14 @@ public class StanfordCoreNLPServer implements Runnable {
       }
       setHttpExchangeResponseHeaders(httpExchange);
 
-      Properties props = getProperties(httpExchange);
+      Properties props;
+      try {
+        props = getProperties(httpExchange);
+      } catch (RejectedPropertyException e) {
+        warn(e.getMessage());
+        respondBadInput(e.getMessage(), httpExchange);
+        return;
+      }
 
       if (authenticator != null && !authenticator.test(props)) {
         respondUnauthorized(httpExchange);
@@ -1442,7 +1938,14 @@ public class StanfordCoreNLPServer implements Runnable {
       }
       setHttpExchangeResponseHeaders(httpExchange);
 
-      Properties props = getProperties(httpExchange);
+      Properties props;
+      try {
+        props = getProperties(httpExchange);
+      } catch (RejectedPropertyException e) {
+        warn(e.getMessage());
+        respondBadInput(e.getMessage(), httpExchange);
+        return;
+      }
 
       if (authenticator != null && ! authenticator.test(props)) {
         respondUnauthorized(httpExchange);
@@ -1558,7 +2061,14 @@ public class StanfordCoreNLPServer implements Runnable {
       }
       setHttpExchangeResponseHeaders(httpExchange);
 
-      Properties props = getProperties(httpExchange);
+      Properties props;
+      try {
+        props = getProperties(httpExchange);
+      } catch (RejectedPropertyException e) {
+        warn(e.getMessage());
+        respondBadInput(e.getMessage(), httpExchange);
+        return;
+      }
 
       if (authenticator != null && ! authenticator.test(props)) {
         respondUnauthorized(httpExchange);

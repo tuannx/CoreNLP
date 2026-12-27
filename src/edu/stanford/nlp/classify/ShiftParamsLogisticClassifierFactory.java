@@ -41,9 +41,10 @@ public class ShiftParamsLogisticClassifierFactory<L, F> implements ClassifierFac
     numClasses = dataset.numClasses();
     numFeatures = dataset.numFeatures();
     
-    data = dataset.getDataArray();
+    // augmentFeatureMatrix replaces the rows of these arrays, and the originals belong to the dataset
+    data = dataset.getDataArray().clone();
     if (dataset instanceof RVFDataset<?, ?>) {
-      dataValues = dataset.getValuesArray();
+      dataValues = dataset.getValuesArray().clone();
     } else {
       dataValues = LogisticUtils.initializeDataValues(data);
     }
@@ -61,7 +62,7 @@ public class ShiftParamsLogisticClassifierFactory<L, F> implements ClassifierFac
     DiffFunction objective = new ShiftParamsLogisticObjectiveFunction(data, dataValues,
         convertLabels(labels), numClasses, numFeatures + data.length, numFeatures, prior);
     
-    double[] augmentedThetas = new double[(numClasses - 1) * (numFeatures + data.length)];
+    double[] augmentedThetas = new double[objective.domainDimension()];
     augmentedThetas = minimizer.minimize(objective, 1e-4, augmentedThetas);
 
     // calculate number of non-zero parameters, for debugging
@@ -71,13 +72,19 @@ public class ShiftParamsLogisticClassifierFactory<L, F> implements ClassifierFac
     }
     Redwood.log("NUM NONZERO PARAMETERS: " + count);
 
-    double[][] thetas = new double[numClasses - 1][numFeatures];
-    LogisticUtils.unflatten(augmentedThetas, thetas);
+    // each class has numFeatures weights followed by data.length shift parameters, which are only used in training
+    int numAugmentedFeatures = numFeatures + data.length;
+    double[][] thetas = new double[numClasses - 1][];
+    for (int c = 0; c < thetas.length; c++) {
+      int offset = c * numAugmentedFeatures;
+      thetas[c] = Arrays.copyOfRange(augmentedThetas, offset, offset + numFeatures);
+    }
 
     return thetas;
   }
   
   // augments the feature matrix to account for shift parameters, setting X := [X|I]
+  // each row is replaced with a longer copy, leaving the original row untouched
   private void augmentFeatureMatrix(int[][] data, double[][] dataValues) {
     for (int i = 0; i < data.length; i++) {
       int newLength = data[i].length + 1;

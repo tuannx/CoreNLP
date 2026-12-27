@@ -3,7 +3,13 @@ package edu.stanford.nlp.semgraph.semgrex;
 import org.junit.Assert;
 import org.junit.Test;
 
+import edu.stanford.nlp.ling.CoreAnnotations;
+import edu.stanford.nlp.ling.IndexedWord;
 import edu.stanford.nlp.pipeline.CoreNLPProtos;
+import edu.stanford.nlp.pipeline.ProtobufAnnotationSerializer;
+import edu.stanford.nlp.semgraph.SemanticGraph;
+import edu.stanford.nlp.semgraph.SemanticGraphCoreAnnotations;
+import edu.stanford.nlp.util.CoreMap;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
@@ -388,6 +394,35 @@ sentence {
   }
 
   /**
+   * The graphs of a request sentence share their words, as graphs read
+   * from CoNLL-U do: a word in both is the same IndexedWord in each, and
+   * the empty word 5.1, which only the enhanced graph has, is in it with
+   * its edges
+   */
+  @Test
+  public void testReadSentenceSharesWords() {
+    CoreNLPProtos.SemgrexRequest request = buildEnhancedRequest("{}");
+    CoreMap sentence = ProcessSemgrexRequest.readSentence(new ProtobufAnnotationSerializer(), request.getQuery(0), 3, "semgrex");
+    SemanticGraph basic = sentence.get(SemanticGraphCoreAnnotations.BasicDependenciesAnnotation.class);
+    SemanticGraph enhanced = sentence.get(SemanticGraphCoreAnnotations.EnhancedDependenciesAnnotation.class);
+    Assert.assertEquals(6, basic.size());
+    Assert.assertEquals(7, enhanced.size());
+    for (IndexedWord word : basic.vertexSet()) {
+      IndexedWord enhancedWord = null;
+      for (IndexedWord other : enhanced.vertexSet()) {
+        if (other.index() == word.index() && other.getEmptyIndex() == 0) {
+          enhancedWord = other;
+        }
+      }
+      Assert.assertSame(word, enhancedWord);
+    }
+    Assert.assertEquals(6, enhanced.edgeCount());
+    Assert.assertEquals(1, enhanced.getRoots().size());
+    Assert.assertSame(basic.getFirstRoot(), enhanced.getFirstRoot());
+    Assert.assertEquals(Integer.valueOf(3), sentence.get(CoreAnnotations.SentenceIndexAnnotation.class));
+  }
+
+  /**
    * A match can start at a node which is only in the enhanced graph,
    * and the response has to say it is 5.1 rather than 5
    */
@@ -449,6 +484,84 @@ sentence {
 
     Assert.assertEquals(CoreNLPProtos.SemgrexResponse.GraphName.ENHANCED, namedEdge(onlyMatch(response, 0), "e").getGraph());
     Assert.assertEquals(CoreNLPProtos.SemgrexResponse.GraphName.BASIC, namedEdge(onlyMatch(response, 1), "e").getGraph());
+  }
+
+  /**
+   * One match can name the same arc in each graph.  nsubj(likes, Sue)
+   * is in both, and each name reports the graph it was found in
+   */
+  @Test
+  public void testSameArcNamedInBothGraphs() {
+    CoreNLPProtos.SemgrexRequest request = buildEnhancedRequest("{word:likes} >nsubj=b {word:Sue} >nsubj@enhanced=e {word:Sue}");
+    CoreNLPProtos.SemgrexResponse response = ProcessSemgrexRequest.processRequest(request);
+
+    CoreNLPProtos.SemgrexResponse.Match match = onlyMatch(response, 0);
+    CoreNLPProtos.SemgrexResponse.NamedEdge basic = namedEdge(match, "b");
+    CoreNLPProtos.SemgrexResponse.NamedEdge enhanced = namedEdge(match, "e");
+    for (CoreNLPProtos.SemgrexResponse.NamedEdge edge : new CoreNLPProtos.SemgrexResponse.NamedEdge[] { basic, enhanced }) {
+      Assert.assertEquals("nsubj", edge.getReln());
+      Assert.assertEquals(2, edge.getSource());
+      Assert.assertEquals(1, edge.getTarget());
+    }
+    Assert.assertEquals(CoreNLPProtos.SemgrexResponse.GraphName.BASIC, basic.getGraph());
+    Assert.assertEquals(CoreNLPProtos.SemgrexResponse.GraphName.ENHANCED, enhanced.getGraph());
+  }
+
+  /**
+   * An edge from an empty node reports the empty node as its source
+   */
+  @Test
+  public void testEdgeFromEmptyNode() {
+    CoreNLPProtos.SemgrexRequest request = buildEnhancedRequest("{} >obj@enhanced=e {word:tea}");
+    CoreNLPProtos.SemgrexResponse response = ProcessSemgrexRequest.processRequest(request);
+
+    CoreNLPProtos.SemgrexResponse.Match match = onlyMatch(response, 0);
+    Assert.assertEquals(5, match.getMatchIndex());
+    Assert.assertEquals(1, match.getMatchEmptyIndex());
+
+    CoreNLPProtos.SemgrexResponse.NamedEdge obj = namedEdge(match, "e");
+    Assert.assertEquals("obj", obj.getReln());
+    Assert.assertEquals(5, obj.getSource());
+    Assert.assertEquals(1, obj.getSourceEmpty());
+    Assert.assertEquals(6, obj.getTarget());
+    Assert.assertFalse(obj.hasTargetEmpty());
+    Assert.assertEquals(CoreNLPProtos.SemgrexResponse.GraphName.ENHANCED, obj.getGraph());
+  }
+
+  /**
+   * An edge name used twice must be the same edge in the same graph,
+   * so the equal arc in the other graph does not satisfy it
+   */
+  @Test
+  public void testEdgeNameAcrossGraphs() {
+    CoreNLPProtos.SemgrexRequest request = buildEnhancedRequest("{word:likes} >nsubj=e {word:Sue} >nsubj@enhanced=e {word:Sue}",
+                                                                "{word:likes} >nsubj=e {word:Sue} >nsubj=e {word:Sue}");
+    CoreNLPProtos.SemgrexResponse response = ProcessSemgrexRequest.processRequest(request);
+
+    Assert.assertEquals(1, response.getSentenceCount());
+    Assert.assertEquals(0, response.getSentence(0).getPattern(0).getMatchCount());
+    Assert.assertEquals(CoreNLPProtos.SemgrexResponse.GraphName.BASIC, namedEdge(onlyMatch(response, 1), "e").getGraph());
+  }
+
+  /**
+   * Matches which go through uniq are copies, and still know the graph
+   * of each of their edges
+   */
+  @Test
+  public void testEdgeGraphAfterUniq() {
+    CoreNLPProtos.SemgrexRequest request = buildEnhancedRequest("{}=v >obj@enhanced=e {}=o :: uniq o");
+    CoreNLPProtos.SemgrexResponse response = ProcessSemgrexRequest.processRequest(request);
+
+    Assert.assertEquals(1, response.getSentenceCount());
+    CoreNLPProtos.SemgrexResponse.PatternResult result = response.getSentence(0).getPattern(0);
+    // obj(likes, coffee) and obj(likes-5.1, tea).  uniq keys on the words,
+    // so the objects are the key which keeps the two matches apart
+    Assert.assertEquals(2, result.getMatchCount());
+    for (CoreNLPProtos.SemgrexResponse.Match match : result.getMatchList()) {
+      CoreNLPProtos.SemgrexResponse.NamedEdge obj = namedEdge(match, "e");
+      Assert.assertEquals("obj", obj.getReln());
+      Assert.assertEquals(CoreNLPProtos.SemgrexResponse.GraphName.ENHANCED, obj.getGraph());
+    }
   }
 
   /**

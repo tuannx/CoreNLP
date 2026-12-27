@@ -11,6 +11,8 @@ import java.io.InputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -33,7 +35,15 @@ import edu.stanford.nlp.util.CoreMap;
 import edu.stanford.nlp.util.Pair;
 import edu.stanford.nlp.util.ProcessProtobufRequest;
 
+/**
+ * Processes {@code SemgrexRequest} protobufs: compiles the semgrex
+ * patterns, builds graphs for the sentences, and returns the matches as a
+ * {@code SemgrexResponse}.
+ */
 public class ProcessSemgrexRequest extends ProcessProtobufRequest {
+  /** Creates a processor for semgrex requests. */
+  public ProcessSemgrexRequest() { }
+
   /**
    * The proto version of a graph name.
    *<br>
@@ -52,35 +62,16 @@ public class ProcessSemgrexRequest extends ProcessProtobufRequest {
   }
 
   /**
-   * Which graph of the sentence an edge was matched in, or null if it
-   * is in none of them.
-   *<br>
-   * The edges a match names are the graph's own edge objects, so this
-   * checks for that very object.  An edge which is in both the basic
-   * and the enhanced graph is still reported as the one it was
-   * matched in.
-   */
-  static SemgrexGraphName graphOfEdge(CoreMap sentence, SemanticGraphEdge edge) {
-    for (SemgrexGraphName name : SemgrexGraphName.values()) {
-      SemanticGraph graph = sentence.get(name.annotation);
-      if (graph == null || !graph.containsVertex(edge.getSource())) {
-        continue;
-      }
-      for (SemanticGraphEdge candidate : graph.getAllEdges(edge.getSource(), edge.getTarget())) {
-        if (candidate == edge) {
-          return name;
-        }
-      }
-    }
-    return null;
-  }
-
-  /**
    * Builds the PatternResult for one SemgrexPattern and one sentence
-   *<br>
-   * The sentence is used to tell which of its graphs each named edge came from.
+   *
+   * @param pattern the pattern which was matched; not used when building the result
+   * @param matches the matches of the pattern on the sentence
+   * @param patternIdx the index of the pattern in the request
+   * @param sentenceIdx the index of the sentence in the request
+   * @return a PatternResult describing each match, with its named nodes,
+   *   relations, edges, and variable strings
    */
-  public static CoreNLPProtos.SemgrexResponse.PatternResult matchSentence(SemgrexPattern pattern, CoreMap sentence, List<SemgrexMatch> matches, int patternIdx, int sentenceIdx) {
+  public static CoreNLPProtos.SemgrexResponse.PatternResult matchSentence(SemgrexPattern pattern, List<SemgrexMatch> matches, int patternIdx, int sentenceIdx) {
     CoreNLPProtos.SemgrexResponse.PatternResult.Builder patternResultBuilder = CoreNLPProtos.SemgrexResponse.PatternResult.newBuilder();
     patternResultBuilder.setSemgrexIndex(patternIdx);
     for (SemgrexMatch matcher : matches) {
@@ -142,10 +133,7 @@ public class ProcessSemgrexRequest extends ProcessProtobufRequest {
         if (edge.getTarget().getEmptyIndex() != 0) {
           edgeBuilder.setTargetEmpty(edge.getTarget().getEmptyIndex());
         }
-        SemgrexGraphName graphName = graphOfEdge(sentence, edge);
-        if (graphName != null) {
-          edgeBuilder.setGraph(toProto(graphName));
-        }
+        edgeBuilder.setGraph(toProto(matcher.getEdgeGraph(edgeName)));
         matchBuilder.addEdge(edgeBuilder.build());
       }
 
@@ -162,6 +150,17 @@ public class ProcessSemgrexRequest extends ProcessProtobufRequest {
     return patternResultBuilder.build();
   }
 
+  /**
+   * Matches each pattern against each sentence and builds the response.
+   *<br>
+   * If any of the patterns is sorted, only sentences with at least one
+   * match are included, in the order the matches were found.  Otherwise,
+   * every sentence is included, in order, with a result for every pattern.
+   *
+   * @param sentences the sentences to search
+   * @param patterns the patterns to match
+   * @return the response, with one SentenceResult per reported sentence
+   */
   public static CoreNLPProtos.SemgrexResponse processRequest(List<CoreMap> sentences, List<SemgrexPattern> patterns) {
     Map<CoreMap, Integer> sentenceIndices = new IdentityHashMap<>();
     for (CoreMap sentence : sentences) {
@@ -220,7 +219,7 @@ public class ProcessSemgrexRequest extends ProcessProtobufRequest {
         for (Pair<SemgrexPattern, List<SemgrexMatch>> patternMatches : sentenceMatches) {
           SemgrexPattern pattern = patternMatches.first();
           int patternIdx = semgrexIndices.get(pattern);
-          sentenceResultBuilder.addPattern(matchSentence(pattern, sentence, patternMatches.second(), patternIdx, sentenceIdx));
+          sentenceResultBuilder.addPattern(matchSentence(pattern, patternMatches.second(), patternIdx, sentenceIdx));
         }
       }
 
@@ -237,37 +236,96 @@ public class ProcessSemgrexRequest extends ProcessProtobufRequest {
    * Each sentence has a basic graph and optionally an enhanced graph.
    * Both are built over the same list of tokens, so a node reached in
    * one graph is the same node when a relation moves to the other.
+   *
+   * @param request the request, containing the patterns and the sentences
+   * @return the response with the matches of each pattern on each sentence
    */
   public static CoreNLPProtos.SemgrexResponse processRequest(CoreNLPProtos.SemgrexRequest request) {
     ProtobufAnnotationSerializer serializer = new ProtobufAnnotationSerializer();
 
     List<CoreMap> sentences = new ArrayList<>();
     for (CoreNLPProtos.SemgrexRequest.Dependencies sentence : request.getQueryList()) {
-      final List<CoreLabel> tokens;
-      if (sentence.getGraph().getTokenList().size() > 0) {
-        tokens = sentence.getGraph().getTokenList().stream().map(serializer::fromProto).collect(Collectors.toList());
-      } else {
-        tokens = sentence.getTokenList().stream().map(serializer::fromProto).collect(Collectors.toList());
-      }
-      SemanticGraph graph = ProtobufAnnotationSerializer.fromProto(sentence.getGraph(), tokens, "semgrex");
-      CoreMap coremap = new ArrayCoreMap();
-      coremap.set(SemanticGraphCoreAnnotations.BasicDependenciesAnnotation.class, graph);
-      if (sentence.hasEnhancedGraph()) {
-        SemanticGraph enhanced = ProtobufAnnotationSerializer.fromProto(sentence.getEnhancedGraph(), tokens, "semgrex");
-        coremap.set(SemanticGraphCoreAnnotations.EnhancedDependenciesAnnotation.class, enhanced);
-      }
-      coremap.set(CoreAnnotations.TokensAnnotation.class, tokens);
-      // the sent_id and the position in the request, so an error
-      // about this sentence can say which one it is
-      if (sentence.hasSentenceID()) {
-        coremap.set(CoreAnnotations.SentenceIDAnnotation.class, sentence.getSentenceID());
-      }
-      coremap.set(CoreAnnotations.SentenceIndexAnnotation.class, sentences.size());
-      sentences.add(coremap);
+      sentences.add(readSentence(serializer, sentence, sentences.size(), "semgrex"));
     }
 
     List<SemgrexPattern> patterns = request.getSemgrexList().stream().map(SemgrexPattern::compile).collect(Collectors.toList());
     return processRequest(sentences, patterns);
+  }
+
+  /**
+   * One sentence of a request, as a CoreMap with its tokens, its basic
+   * graph, its enhanced graph if it has one, its sentenceID if it has
+   * one, and its place in the request as its SentenceIndexAnnotation, so
+   * an error about it can say which sentence it is.
+   *<br>
+   * The tokens are those of the basic graph, or if it has none, those of
+   * the sentence.  Both graphs are built over the same tokens, and share
+   * their IndexedWords as graphs read from CoNLL-U do: a word in both
+   * graphs is the same IndexedWord in each, which Ssurgeon needs, and
+   * which keeps Semgrex seeing the same graphs it would see in a file.
+   *
+   * @param serializer the serializer to read the tokens with
+   * @param sentence the sentence of the request
+   * @param sentenceIndex the place of the sentence in the request, counting from 0
+   * @param docid the document ID to give the graphs' words
+   * @return the sentence, with its tokens and graphs
+   */
+  public static CoreMap readSentence(ProtobufAnnotationSerializer serializer, CoreNLPProtos.SemgrexRequest.Dependencies sentence,
+                                     int sentenceIndex, String docid) {
+    final List<CoreLabel> tokens;
+    if (sentence.getGraph().getTokenList().size() > 0) {
+      tokens = sentence.getGraph().getTokenList().stream().map(serializer::fromProto).collect(Collectors.toList());
+    } else {
+      tokens = sentence.getTokenList().stream().map(serializer::fromProto).collect(Collectors.toList());
+    }
+    SemanticGraph graph = ProtobufAnnotationSerializer.fromProto(sentence.getGraph(), tokens, docid);
+    CoreMap coremap = new ArrayCoreMap();
+    coremap.set(SemanticGraphCoreAnnotations.BasicDependenciesAnnotation.class, graph);
+    if (sentence.hasEnhancedGraph()) {
+      SemanticGraph enhanced = shareWords(graph, ProtobufAnnotationSerializer.fromProto(sentence.getEnhancedGraph(), tokens, docid));
+      coremap.set(SemanticGraphCoreAnnotations.EnhancedDependenciesAnnotation.class, enhanced);
+    }
+    coremap.set(CoreAnnotations.TokensAnnotation.class, tokens);
+    if (sentence.hasSentenceID()) {
+      coremap.set(CoreAnnotations.SentenceIDAnnotation.class, sentence.getSentenceID());
+    }
+    coremap.set(CoreAnnotations.SentenceIndexAnnotation.class, sentenceIndex);
+    return coremap;
+  }
+
+  /**
+   * The other graph, rebuilt over the IndexedWords of the basic graph
+   * wherever it has the same word.  fromProto wraps the tokens in new
+   * IndexedWords for each graph it builds, even when the graphs are
+   * built over the same tokens.  Words the basic graph does not have,
+   * such as empty words and copies, keep the IndexedWords they have.
+   */
+  private static SemanticGraph shareWords(SemanticGraph basic, SemanticGraph other) {
+    Map<List<Integer>, IndexedWord> basicWords = new HashMap<>();
+    for (IndexedWord word : basic.vertexSet()) {
+      basicWords.put(position(word), word);
+    }
+    Map<IndexedWord, IndexedWord> sharedWords = new HashMap<>();
+    SemanticGraph shared = new SemanticGraph();
+    for (IndexedWord word : other.vertexSet()) {
+      IndexedWord sharedWord = basicWords.getOrDefault(position(word), word);
+      sharedWords.put(word, sharedWord);
+      shared.addVertex(sharedWord);
+    }
+    for (SemanticGraphEdge edge : other.edgeIterable()) {
+      shared.addEdge(sharedWords.get(edge.getSource()), sharedWords.get(edge.getTarget()), edge.getRelation(), edge.getWeight(), edge.isExtra());
+    }
+    List<IndexedWord> roots = new ArrayList<>();
+    for (IndexedWord root : other.getRoots()) {
+      roots.add(sharedWords.get(root));
+    }
+    shared.setRoots(roots);
+    return shared;
+  }
+
+  /** Where a word is in the sentence: its index, empty index, and copy count */
+  private static List<Integer> position(IndexedWord word) {
+    return Arrays.asList(word.index(), word.getEmptyIndex(), word.copyCount());
   }
 
   /**
@@ -284,6 +342,9 @@ public class ProcessSemgrexRequest extends ProcessProtobufRequest {
    * Command line tool for processing a semgrex request.
    * <br>
    * If -multiple is specified, will process multiple requests.
+   *
+   * @param args the command line arguments
+   * @throws IOException if reading the request or writing the response fails
    */
   public static void main(String[] args) throws IOException {
     ProcessProtobufRequest.process(new ProcessSemgrexRequest(), args);

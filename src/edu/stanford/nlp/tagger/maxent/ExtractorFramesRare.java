@@ -31,6 +31,7 @@ import edu.stanford.nlp.international.french.FrenchUnknownWordSignatures;
 import edu.stanford.nlp.international.spanish.SpanishUnknownWordSignatures;
 import edu.stanford.nlp.util.Generics;
 import edu.stanford.nlp.util.StringUtils;
+import edu.stanford.nlp.util.ReflectionLoading;
 
 import java.util.*;
 import java.util.regex.Pattern;
@@ -366,13 +367,15 @@ public class ExtractorFramesRare {
         extrs.add(new ExtractorDistsimConjunction(path, lWindow, rWindow));
       } else if (arg.equalsIgnoreCase("lctagfeatures")) {
         extrs.addAll(Arrays.asList(lcTagFeatures(ttags)));
-      } else if (arg.equalsIgnoreCase("nonalphanumeric)")) {
+      } else if (arg.equalsIgnoreCase("nonalphanumeric")) {
         extrs.add(new ExtractorNonAlphanumeric());
-      } else if (arg.equalsIgnoreCase("numeric)")) {
+      } else if (arg.equalsIgnoreCase("numeric")) {
         extrs.add(new ExtractorNumeric());
       } else if (arg.startsWith("rareExtractor(")) {
         String className = Extractor.getParenthesizedArg(arg, 1);
         try {
+          // refuse anything but an Extractor before its constructor runs
+          ReflectionLoading.checkClassType(className, Extractor.class);
           Extractor e = (Extractor) Class.forName(className).getDeclaredConstructor().newInstance();
           extrs.add(e);
         } catch (Exception e) {

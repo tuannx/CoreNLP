@@ -21,6 +21,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Properties;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 
@@ -81,11 +82,50 @@ public class UniversalDependenciesConverter {
         GrammaticalStructure.Extras.NONE, null, false, true);
 
     addLemmata(sg);
+    fixContractedHas(sg);
 
     if (USE_NAME) {
       addNERTags(sg);
     }
     return sg;
+  }
+
+  private static final Pattern CONTRACTED_S = Pattern.compile("['\u2019][sS]");
+
+  private static final Pattern HAS_PARTICIPLE = Pattern.compile("(?i)been|got|gotten");
+
+  /**
+   * "'s" can be "is" or "has", and Morphology always gives "be".  Before
+   * "been", "got" or "gotten" it is "has", as in "it's been raining",
+   * "there's been an accident" or "it's got four wheels", so its lemma
+   * there is "have".  That is when "'s" is the aux of one of those
+   * participles, or of a word with one of them as its cop or auxiliary.
+   */
+  private static void fixContractedHas(SemanticGraph sg) {
+    for (IndexedWord word : sg.vertexSet()) {
+      if (!"VBZ".equals(word.tag()) || !"be".equals(word.lemma()) ||
+          word.word() == null || !CONTRACTED_S.matcher(word.word()).matches()) {
+        continue;
+      }
+      for (SemanticGraphEdge edge : sg.incomingEdgeIterable(word)) {
+        if (!edge.getRelation().toString().equals("aux")) {
+          continue;
+        }
+        IndexedWord head = edge.getGovernor();
+        boolean beforeParticiple = isHasParticipleAfter(head, word);
+        for (IndexedWord sibling : sg.getChildren(head)) {
+          beforeParticiple = beforeParticiple || isHasParticipleAfter(sibling, word);
+        }
+        if (beforeParticiple) {
+          word.setLemma("have");
+        }
+      }
+    }
+  }
+
+  private static boolean isHasParticipleAfter(IndexedWord candidate, IndexedWord word) {
+    return candidate.index() > word.index() && candidate.word() != null &&
+      HAS_PARTICIPLE.matcher(candidate.word()).matches();
   }
 
 
@@ -141,18 +181,39 @@ public class UniversalDependenciesConverter {
 
   private static Morphology MORPH = new Morphology();
 
+  /**
+   * The lemma of a word, given the word before it.  A Roman numeral keeps
+   * its form, in either case, as in EWT and GUM ("II", "iv"); every other
+   * word gets its lemma from Morphology.
+   */
+  private static String lemma(String word, String tag, CoreLabel previous) {
+    if (("CD".equals(tag) || "LS".equals(tag)) &&
+        UniversalDependenciesFeatureAnnotator.isRomanNumeral(word,
+                                                             previous == null ? null : previous.word(),
+                                                             previous == null ? null : previous.tag())) {
+      return word;
+    }
+    return MORPH.lemma(word, tag);
+  }
+
   private static void replaceAllLemmata(SemanticGraph sg) {
-    sg.vertexListSorted().forEach(w -> {
-        w.setLemma(MORPH.lemma(w.word(), w.tag()));
-    });
+    List<IndexedWord> words = sg.vertexListSorted();
+    for (int i = 0; i < words.size(); i++) {
+      IndexedWord w = words.get(i);
+      CoreLabel previous = i > 0 ? words.get(i - 1).backingLabel() : null;
+      w.setLemma(lemma(w.word(), w.tag(), previous));
+    }
   }
 
   private static void addLemmata(SemanticGraph sg) {
-    sg.vertexListSorted().forEach(w -> {
-      if(w.lemma() == null && !isGoesWith(sg, w)) {
-        w.setLemma(MORPH.lemma(w.word(), w.tag()));
+    List<IndexedWord> words = sg.vertexListSorted();
+    for (int i = 0; i < words.size(); i++) {
+      IndexedWord w = words.get(i);
+      if (w.lemma() == null && !isGoesWith(sg, w)) {
+        CoreLabel previous = i > 0 ? words.get(i - 1).backingLabel() : null;
+        w.setLemma(lemma(w.word(), w.tag(), previous));
       }
-    });
+    }
   }
 
   /**
@@ -171,12 +232,45 @@ public class UniversalDependenciesConverter {
   }
 
   private static void addLemmata(Tree tree) {
-    tree.yield().forEach(l -> {
-      CoreLabel w = (CoreLabel) l;
-      if(w.lemma() == null) {
-        w.setLemma(MORPH.lemma(w.word(), w.tag()));
+    List<Label> leaves = tree.yield();
+    for (int i = 0; i < leaves.size(); i++) {
+      CoreLabel w = (CoreLabel) leaves.get(i);
+      if (w.lemma() == null) {
+        CoreLabel previous = i > 0 ? (CoreLabel) leaves.get(i - 1) : null;
+        w.setLemma(lemma(w.word(), w.tag(), previous));
       }
-    });
+    }
+  }
+
+  /**
+   * Whether the token is attached as a cop or an aux.  These are AUX in
+   * UD, which the UPOS mapper cannot always see from the tree alone: in
+   * "how sweet it is", the copula is attached to the fronted adjective,
+   * which the tree has outside the copula's VP.
+   */
+  private static boolean isAuxiliary(SemanticGraph sg, IndexedWord token) {
+    for (SemanticGraphEdge edge : sg.incomingEdgeIterable(token)) {
+      String relation = edge.getRelation().toString();
+      if (relation.equals("cop") || relation.equals("aux") || relation.startsWith("aux:")) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Whether the token has an expl dependent, as "be" does in "there is a
+   * book on the table".  An existential "be" is VERB in UD, and any
+   * other "be" is AUX, including one which heads its clause, as in
+   * "Mine was." or "than I am".
+   */
+  private static boolean isExistential(SemanticGraph sg, IndexedWord token) {
+    for (SemanticGraphEdge edge : sg.outgoingEdgeIterable(token)) {
+      if (edge.getRelation().getShortName().equals("expl")) {
+        return true;
+      }
+    }
+    return false;
   }
 
   /** variables for accessing NERClassifierCombiner via reflection **/
@@ -330,6 +424,11 @@ public class UniversalDependenciesConverter {
         for (IndexedWord token: sg.vertexListSorted()) {
           int idx = token.index() - 1;
           String uposTag = uposLabels.get(idx).value();
+          if ((uposTag.equals("VERB") || uposTag.equals("AUX")) && "be".equals(token.lemma())) {
+            uposTag = isExistential(sg, token) ? "VERB" : "AUX";
+          } else if (uposTag.equals("VERB") && isAuxiliary(sg, token)) {
+            uposTag = "AUX";
+          }
           token.set(CoreAnnotations.CoarseTagAnnotation.class, uposTag);
         }
 

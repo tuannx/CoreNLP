@@ -82,7 +82,7 @@ import java.text.DecimalFormat;
  *      Its accuracy was 96.92% on Penn Treebank WSJ secs. 22-24.</li>
  * </ul>
  *
- * <h3>Using the Java API</h3>
+ * <h2>Using the Java API</h2>
  *
  * <dl>
  * <dt style="margin-top:2em">
@@ -116,10 +116,10 @@ import java.text.DecimalFormat;
  * {@code process()} on the result.
  *
  *
- * <h3>Using the command line</h3>
+ * <h2>Using the command line</h2>
  *
  * Tagging, testing, and training can all also be done via the command line.
- * <h3>Training from the command line</h3>
+ * <h2>Training from the command line</h2>
  * To train a model from the command line, first generate a property file:
  * <pre>java edu.stanford.nlp.tagger.maxent.MaxentTagger -genprops </pre>
  *
@@ -135,7 +135,7 @@ import java.text.DecimalFormat;
  * and -verboseResults, which prints full information about intermediate results.  -verbose defaults to false
  * and -verboseResults defaults to true.
  *
- * <h3>Tagging and Testing from the command line</h3>
+ * <h2>Tagging and Testing from the command line</h2>
  *
  * Usage:
  * For tagging (plain text):
@@ -491,8 +491,7 @@ public class MaxentTagger extends Tagger implements ListProcessor<List<? extends
       openClassTags = config.getOpenClassTags();
       closedClassTags = config.getClosedClassTags();
       if (!config.getWordFunction().equals("")) {
-        wordFunction =
-          ReflectionLoading.loadByReflection(config.getWordFunction());
+        wordFunction = loadWordFunction(config.getWordFunction());
       }
 
       if (((openClassTags.length > 0) && !lang.equals("")) || ((closedClassTags.length > 0) && !lang.equals("")) || ((closedClassTags.length > 0) && (openClassTags.length > 0))) {
@@ -582,17 +581,46 @@ public class MaxentTagger extends Tagger implements ListProcessor<List<? extends
                                   config.getTokenizerInvertible());
   }
 
+  /**
+   * Loads the {@code wordFunction} named in a tagger's configuration.
+   * <br>
+   * The name may come from a model file, so the class is checked to be a {@link Function}
+   * before it is constructed, and anything else is refused without running its constructor.
+   *
+   * @param className A class implementing {@code Function<String, String>}, with a no-argument constructor
+   * @return A new instance of that class
+   * @throws ReflectionLoading.ReflectionLoadingException if the class is missing or is not a {@code Function}
+   */
+  static Function<String, String> loadWordFunction(String className) {
+    ReflectionLoading.checkClassType(className, Function.class);
+    return ReflectionLoading.loadByReflection(className);
+  }
+
+  /**
+   * Chooses the tokenizer for tagging raw text.
+   * <br>
+   * {@code tokenizerFactory} may come from a model file's configuration, so the class is
+   * checked to be a {@link TokenizerFactory} before it is initialized, and anything else is
+   * refused without running its static initializer or {@code newTokenizerFactory} method.
+   * The factory comes from that class's static {@code newTokenizerFactory()} method, and a
+   * non-empty {@code tokenizerOptions} is then passed to its
+   * {@link TokenizerFactory#setOptions(String)}.
+   */
   protected static TokenizerFactory<? extends HasWord>
     chooseTokenizerFactory(boolean tokenize, String tokenizerFactory,
                            String tokenizerOptions, boolean invertible) {
     if (tokenize && tokenizerFactory.trim().length() != 0) {
       //return (TokenizerFactory<? extends HasWord>) Class.forName(getTokenizerFactory()).newInstance();
       try {
+        ReflectionLoading.checkClassType(tokenizerFactory.trim(), TokenizerFactory.class);
         @SuppressWarnings({"unchecked"})
         Class<TokenizerFactory<? extends HasWord>> clazz = (Class<TokenizerFactory<? extends HasWord>>) Class.forName(tokenizerFactory.trim());
         Method factoryMethod = clazz.getMethod("newTokenizerFactory");
         @SuppressWarnings({"unchecked"})
-        TokenizerFactory<? extends HasWord> factory = (TokenizerFactory<? extends HasWord>) factoryMethod.invoke(tokenizerOptions);
+        TokenizerFactory<? extends HasWord> factory = (TokenizerFactory<? extends HasWord>) factoryMethod.invoke(null);
+        if (tokenizerOptions != null && ! tokenizerOptions.isEmpty()) {
+          factory.setOptions(tokenizerOptions);
+        }
         return factory;
       } catch (Exception e) {
         throw new RuntimeException("Could not load tokenizer factory", e);
@@ -624,6 +652,7 @@ public class MaxentTagger extends Tagger implements ListProcessor<List<? extends
   /** Read the extractors from a stream. */
   private void readExtractors(InputStream file) throws IOException, ClassNotFoundException {
     ObjectInputStream in = new ObjectInputStream(file);
+    in.setObjectInputFilter(TaggerModelFilter.INSTANCE);
     extractors = (Extractors) in.readObject();
     extractorsRare = (Extractors) in.readObject();
     extractors.initTypes();

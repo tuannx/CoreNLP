@@ -18484,6 +18484,33 @@ public final class CoreNLPProtos {
 
     /**
      * <pre>
+     * features on the MWT line itself, such as Typo=Yes
+     * </pre>
+     *
+     * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+     * @return Whether the mwtFeatures field is set.
+     */
+    boolean hasMwtFeatures();
+    /**
+     * <pre>
+     * features on the MWT line itself, such as Typo=Yes
+     * </pre>
+     *
+     * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+     * @return The mwtFeatures.
+     */
+    edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString getMwtFeatures();
+    /**
+     * <pre>
+     * features on the MWT line itself, such as Typo=Yes
+     * </pre>
+     *
+     * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+     */
+    edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringStringOrBuilder getMwtFeaturesOrBuilder();
+
+    /**
+     * <pre>
      * number info
      * </pre>
      *
@@ -18698,6 +18725,7 @@ public final class CoreNLPProtos {
 
     private int bitField0_;
     private int bitField1_;
+    private int bitField2_;
     public static final int WORD_FIELD_NUMBER = 1;
     @SuppressWarnings("serial")
     private volatile java.lang.Object word_ = "";
@@ -21443,6 +21471,44 @@ public final class CoreNLPProtos {
       }
     }
 
+    public static final int MWTFEATURES_FIELD_NUMBER = 81;
+    private edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString mwtFeatures_;
+    /**
+     * <pre>
+     * features on the MWT line itself, such as Typo=Yes
+     * </pre>
+     *
+     * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+     * @return Whether the mwtFeatures field is set.
+     */
+    @java.lang.Override
+    public boolean hasMwtFeatures() {
+      return ((bitField1_ & 0x01000000) != 0);
+    }
+    /**
+     * <pre>
+     * features on the MWT line itself, such as Typo=Yes
+     * </pre>
+     *
+     * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+     * @return The mwtFeatures.
+     */
+    @java.lang.Override
+    public edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString getMwtFeatures() {
+      return mwtFeatures_ == null ? edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.getDefaultInstance() : mwtFeatures_;
+    }
+    /**
+     * <pre>
+     * features on the MWT line itself, such as Typo=Yes
+     * </pre>
+     *
+     * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+     */
+    @java.lang.Override
+    public edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringStringOrBuilder getMwtFeaturesOrBuilder() {
+      return mwtFeatures_ == null ? edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.getDefaultInstance() : mwtFeatures_;
+    }
+
     public static final int NUMERICVALUE_FIELD_NUMBER = 70;
     private long numericValue_ = 0L;
     /**
@@ -21455,7 +21521,7 @@ public final class CoreNLPProtos {
      */
     @java.lang.Override
     public boolean hasNumericValue() {
-      return ((bitField1_ & 0x01000000) != 0);
+      return ((bitField1_ & 0x02000000) != 0);
     }
     /**
      * <pre>
@@ -21479,7 +21545,7 @@ public final class CoreNLPProtos {
      */
     @java.lang.Override
     public boolean hasNumericType() {
-      return ((bitField1_ & 0x02000000) != 0);
+      return ((bitField1_ & 0x04000000) != 0);
     }
     /**
      * <code>optional string numericType = 71;</code>
@@ -21527,7 +21593,7 @@ public final class CoreNLPProtos {
      */
     @java.lang.Override
     public boolean hasNumericCompositeValue() {
-      return ((bitField1_ & 0x04000000) != 0);
+      return ((bitField1_ & 0x08000000) != 0);
     }
     /**
      * <code>optional uint64 numericCompositeValue = 72;</code>
@@ -21547,7 +21613,7 @@ public final class CoreNLPProtos {
      */
     @java.lang.Override
     public boolean hasNumericCompositeType() {
-      return ((bitField1_ & 0x08000000) != 0);
+      return ((bitField1_ & 0x10000000) != 0);
     }
     /**
      * <code>optional string numericCompositeType = 73;</code>
@@ -21595,7 +21661,7 @@ public final class CoreNLPProtos {
      */
     @java.lang.Override
     public boolean hasCodepointOffsetBegin() {
-      return ((bitField1_ & 0x10000000) != 0);
+      return ((bitField1_ & 0x20000000) != 0);
     }
     /**
      * <code>optional uint32 codepointOffsetBegin = 74;</code>
@@ -21614,7 +21680,7 @@ public final class CoreNLPProtos {
      */
     @java.lang.Override
     public boolean hasCodepointOffsetEnd() {
-      return ((bitField1_ & 0x20000000) != 0);
+      return ((bitField1_ & 0x40000000) != 0);
     }
     /**
      * <code>optional uint32 codepointOffsetEnd = 75;</code>
@@ -21645,7 +21711,7 @@ public final class CoreNLPProtos {
      */
     @java.lang.Override
     public boolean hasIndex() {
-      return ((bitField1_ & 0x40000000) != 0);
+      return ((bitField1_ & 0x80000000) != 0);
     }
     /**
      * <pre>
@@ -21676,7 +21742,7 @@ public final class CoreNLPProtos {
      */
     @java.lang.Override
     public boolean hasEmptyIndex() {
-      return ((bitField1_ & 0x80000000) != 0);
+      return ((bitField2_ & 0x00000001) != 0);
     }
     /**
      * <code>optional uint32 emptyIndex = 80;</code>
@@ -21900,22 +21966,22 @@ public final class CoreNLPProtos {
       if (((bitField1_ & 0x00400000) != 0)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 69, mwtText_);
       }
-      if (((bitField1_ & 0x01000000) != 0)) {
+      if (((bitField1_ & 0x02000000) != 0)) {
         output.writeUInt64(70, numericValue_);
       }
-      if (((bitField1_ & 0x02000000) != 0)) {
+      if (((bitField1_ & 0x04000000) != 0)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 71, numericType_);
       }
-      if (((bitField1_ & 0x04000000) != 0)) {
+      if (((bitField1_ & 0x08000000) != 0)) {
         output.writeUInt64(72, numericCompositeValue_);
       }
-      if (((bitField1_ & 0x08000000) != 0)) {
+      if (((bitField1_ & 0x10000000) != 0)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 73, numericCompositeType_);
       }
-      if (((bitField1_ & 0x10000000) != 0)) {
+      if (((bitField1_ & 0x20000000) != 0)) {
         output.writeUInt32(74, codepointOffsetBegin_);
       }
-      if (((bitField1_ & 0x20000000) != 0)) {
+      if (((bitField1_ & 0x40000000) != 0)) {
         output.writeUInt32(75, codepointOffsetEnd_);
       }
       if (((bitField1_ & 0x00002000) != 0)) {
@@ -21927,11 +21993,14 @@ public final class CoreNLPProtos {
       if (((bitField1_ & 0x00800000) != 0)) {
         com.google.protobuf.GeneratedMessageV3.writeString(output, 78, mwtMisc_);
       }
-      if (((bitField1_ & 0x40000000) != 0)) {
+      if (((bitField1_ & 0x80000000) != 0)) {
         output.writeUInt32(79, index_);
       }
-      if (((bitField1_ & 0x80000000) != 0)) {
+      if (((bitField2_ & 0x00000001) != 0)) {
         output.writeUInt32(80, emptyIndex_);
+      }
+      if (((bitField1_ & 0x01000000) != 0)) {
+        output.writeMessage(81, getMwtFeatures());
       }
       extensionWriter.writeUntil(256, output);
       getUnknownFields().writeTo(output);
@@ -22149,25 +22218,25 @@ public final class CoreNLPProtos {
       if (((bitField1_ & 0x00400000) != 0)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(69, mwtText_);
       }
-      if (((bitField1_ & 0x01000000) != 0)) {
+      if (((bitField1_ & 0x02000000) != 0)) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt64Size(70, numericValue_);
       }
-      if (((bitField1_ & 0x02000000) != 0)) {
+      if (((bitField1_ & 0x04000000) != 0)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(71, numericType_);
       }
-      if (((bitField1_ & 0x04000000) != 0)) {
+      if (((bitField1_ & 0x08000000) != 0)) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt64Size(72, numericCompositeValue_);
       }
-      if (((bitField1_ & 0x08000000) != 0)) {
+      if (((bitField1_ & 0x10000000) != 0)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(73, numericCompositeType_);
       }
-      if (((bitField1_ & 0x10000000) != 0)) {
+      if (((bitField1_ & 0x20000000) != 0)) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(74, codepointOffsetBegin_);
       }
-      if (((bitField1_ & 0x20000000) != 0)) {
+      if (((bitField1_ & 0x40000000) != 0)) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(75, codepointOffsetEnd_);
       }
@@ -22180,13 +22249,17 @@ public final class CoreNLPProtos {
       if (((bitField1_ & 0x00800000) != 0)) {
         size += com.google.protobuf.GeneratedMessageV3.computeStringSize(78, mwtMisc_);
       }
-      if (((bitField1_ & 0x40000000) != 0)) {
+      if (((bitField1_ & 0x80000000) != 0)) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(79, index_);
       }
-      if (((bitField1_ & 0x80000000) != 0)) {
+      if (((bitField2_ & 0x00000001) != 0)) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(80, emptyIndex_);
+      }
+      if (((bitField1_ & 0x01000000) != 0)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(81, getMwtFeatures());
       }
       size += extensionsSerializedSize();
       size += getUnknownFields().getSerializedSize();
@@ -22490,6 +22563,11 @@ public final class CoreNLPProtos {
         if (!getMwtMisc()
             .equals(other.getMwtMisc())) return false;
       }
+      if (hasMwtFeatures() != other.hasMwtFeatures()) return false;
+      if (hasMwtFeatures()) {
+        if (!getMwtFeatures()
+            .equals(other.getMwtFeatures())) return false;
+      }
       if (hasNumericValue() != other.hasNumericValue()) return false;
       if (hasNumericValue()) {
         if (getNumericValue()
@@ -22783,6 +22861,10 @@ public final class CoreNLPProtos {
         hash = (37 * hash) + MWTMISC_FIELD_NUMBER;
         hash = (53 * hash) + getMwtMisc().hashCode();
       }
+      if (hasMwtFeatures()) {
+        hash = (37 * hash) + MWTFEATURES_FIELD_NUMBER;
+        hash = (53 * hash) + getMwtFeatures().hashCode();
+      }
       if (hasNumericValue()) {
         hash = (37 * hash) + NUMERICVALUE_FIELD_NUMBER;
         hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
@@ -22961,6 +23043,7 @@ public final class CoreNLPProtos {
           getConllUFeaturesFieldBuilder();
           getConllUTokenSpanFieldBuilder();
           getConllUSecondaryDepsFieldBuilder();
+          getMwtFeaturesFieldBuilder();
         }
       }
       @java.lang.Override
@@ -23058,6 +23141,11 @@ public final class CoreNLPProtos {
         isFirstMWT_ = false;
         mwtText_ = "";
         mwtMisc_ = "";
+        mwtFeatures_ = null;
+        if (mwtFeaturesBuilder_ != null) {
+          mwtFeaturesBuilder_.dispose();
+          mwtFeaturesBuilder_ = null;
+        }
         numericValue_ = 0L;
         numericType_ = "";
         numericCompositeValue_ = 0L;
@@ -23360,23 +23448,25 @@ public final class CoreNLPProtos {
           to_bitField1_ |= 0x00800000;
         }
         if (((from_bitField1_ & 0x08000000) != 0)) {
-          result.numericValue_ = numericValue_;
+          result.mwtFeatures_ = mwtFeaturesBuilder_ == null
+              ? mwtFeatures_
+              : mwtFeaturesBuilder_.build();
           to_bitField1_ |= 0x01000000;
         }
         if (((from_bitField1_ & 0x10000000) != 0)) {
-          result.numericType_ = numericType_;
+          result.numericValue_ = numericValue_;
           to_bitField1_ |= 0x02000000;
         }
         if (((from_bitField1_ & 0x20000000) != 0)) {
-          result.numericCompositeValue_ = numericCompositeValue_;
+          result.numericType_ = numericType_;
           to_bitField1_ |= 0x04000000;
         }
         if (((from_bitField1_ & 0x40000000) != 0)) {
-          result.numericCompositeType_ = numericCompositeType_;
+          result.numericCompositeValue_ = numericCompositeValue_;
           to_bitField1_ |= 0x08000000;
         }
         if (((from_bitField1_ & 0x80000000) != 0)) {
-          result.codepointOffsetBegin_ = codepointOffsetBegin_;
+          result.numericCompositeType_ = numericCompositeType_;
           to_bitField1_ |= 0x10000000;
         }
         result.bitField0_ |= to_bitField0_;
@@ -23387,18 +23477,24 @@ public final class CoreNLPProtos {
         int from_bitField2_ = bitField2_;
         int to_bitField1_ = 0;
         if (((from_bitField2_ & 0x00000001) != 0)) {
-          result.codepointOffsetEnd_ = codepointOffsetEnd_;
+          result.codepointOffsetBegin_ = codepointOffsetBegin_;
           to_bitField1_ |= 0x20000000;
         }
         if (((from_bitField2_ & 0x00000002) != 0)) {
-          result.index_ = index_;
+          result.codepointOffsetEnd_ = codepointOffsetEnd_;
           to_bitField1_ |= 0x40000000;
         }
         if (((from_bitField2_ & 0x00000004) != 0)) {
-          result.emptyIndex_ = emptyIndex_;
+          result.index_ = index_;
           to_bitField1_ |= 0x80000000;
         }
+        int to_bitField2_ = 0;
+        if (((from_bitField2_ & 0x00000008) != 0)) {
+          result.emptyIndex_ = emptyIndex_;
+          to_bitField2_ |= 0x00000001;
+        }
         result.bitField1_ |= to_bitField1_;
+        result.bitField2_ |= to_bitField2_;
       }
 
       @java.lang.Override
@@ -23739,12 +23835,15 @@ public final class CoreNLPProtos {
           bitField1_ |= 0x04000000;
           onChanged();
         }
+        if (other.hasMwtFeatures()) {
+          mergeMwtFeatures(other.getMwtFeatures());
+        }
         if (other.hasNumericValue()) {
           setNumericValue(other.getNumericValue());
         }
         if (other.hasNumericType()) {
           numericType_ = other.numericType_;
-          bitField1_ |= 0x10000000;
+          bitField1_ |= 0x20000000;
           onChanged();
         }
         if (other.hasNumericCompositeValue()) {
@@ -23752,7 +23851,7 @@ public final class CoreNLPProtos {
         }
         if (other.hasNumericCompositeType()) {
           numericCompositeType_ = other.numericCompositeType_;
-          bitField1_ |= 0x40000000;
+          bitField1_ |= 0x80000000;
           onChanged();
         }
         if (other.hasCodepointOffsetBegin()) {
@@ -24126,32 +24225,32 @@ public final class CoreNLPProtos {
               } // case 554
               case 560: {
                 numericValue_ = input.readUInt64();
-                bitField1_ |= 0x08000000;
+                bitField1_ |= 0x10000000;
                 break;
               } // case 560
               case 570: {
                 numericType_ = input.readBytes();
-                bitField1_ |= 0x10000000;
+                bitField1_ |= 0x20000000;
                 break;
               } // case 570
               case 576: {
                 numericCompositeValue_ = input.readUInt64();
-                bitField1_ |= 0x20000000;
+                bitField1_ |= 0x40000000;
                 break;
               } // case 576
               case 586: {
                 numericCompositeType_ = input.readBytes();
-                bitField1_ |= 0x40000000;
+                bitField1_ |= 0x80000000;
                 break;
               } // case 586
               case 592: {
                 codepointOffsetBegin_ = input.readUInt32();
-                bitField1_ |= 0x80000000;
+                bitField2_ |= 0x00000001;
                 break;
               } // case 592
               case 600: {
                 codepointOffsetEnd_ = input.readUInt32();
-                bitField2_ |= 0x00000001;
+                bitField2_ |= 0x00000002;
                 break;
               } // case 600
               case 610: {
@@ -24171,14 +24270,21 @@ public final class CoreNLPProtos {
               } // case 626
               case 632: {
                 index_ = input.readUInt32();
-                bitField2_ |= 0x00000002;
+                bitField2_ |= 0x00000004;
                 break;
               } // case 632
               case 640: {
                 emptyIndex_ = input.readUInt32();
-                bitField2_ |= 0x00000004;
+                bitField2_ |= 0x00000008;
                 break;
               } // case 640
+              case 650: {
+                input.readMessage(
+                    getMwtFeaturesFieldBuilder().getBuilder(),
+                    extensionRegistry);
+                bitField1_ |= 0x08000000;
+                break;
+              } // case 650
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -29747,6 +29853,163 @@ public final class CoreNLPProtos {
         return this;
       }
 
+      private edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString mwtFeatures_;
+      private com.google.protobuf.SingleFieldBuilderV3<
+          edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString, edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringStringOrBuilder> mwtFeaturesBuilder_;
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       * @return Whether the mwtFeatures field is set.
+       */
+      public boolean hasMwtFeatures() {
+        return ((bitField1_ & 0x08000000) != 0);
+      }
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       * @return The mwtFeatures.
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString getMwtFeatures() {
+        if (mwtFeaturesBuilder_ == null) {
+          return mwtFeatures_ == null ? edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.getDefaultInstance() : mwtFeatures_;
+        } else {
+          return mwtFeaturesBuilder_.getMessage();
+        }
+      }
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       */
+      public Builder setMwtFeatures(edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString value) {
+        if (mwtFeaturesBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          mwtFeatures_ = value;
+        } else {
+          mwtFeaturesBuilder_.setMessage(value);
+        }
+        bitField1_ |= 0x08000000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       */
+      public Builder setMwtFeatures(
+          edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.Builder builderForValue) {
+        if (mwtFeaturesBuilder_ == null) {
+          mwtFeatures_ = builderForValue.build();
+        } else {
+          mwtFeaturesBuilder_.setMessage(builderForValue.build());
+        }
+        bitField1_ |= 0x08000000;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       */
+      public Builder mergeMwtFeatures(edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString value) {
+        if (mwtFeaturesBuilder_ == null) {
+          if (((bitField1_ & 0x08000000) != 0) &&
+            mwtFeatures_ != null &&
+            mwtFeatures_ != edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.getDefaultInstance()) {
+            getMwtFeaturesBuilder().mergeFrom(value);
+          } else {
+            mwtFeatures_ = value;
+          }
+        } else {
+          mwtFeaturesBuilder_.mergeFrom(value);
+        }
+        if (mwtFeatures_ != null) {
+          bitField1_ |= 0x08000000;
+          onChanged();
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       */
+      public Builder clearMwtFeatures() {
+        bitField1_ = (bitField1_ & ~0x08000000);
+        mwtFeatures_ = null;
+        if (mwtFeaturesBuilder_ != null) {
+          mwtFeaturesBuilder_.dispose();
+          mwtFeaturesBuilder_ = null;
+        }
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.Builder getMwtFeaturesBuilder() {
+        bitField1_ |= 0x08000000;
+        onChanged();
+        return getMwtFeaturesFieldBuilder().getBuilder();
+      }
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringStringOrBuilder getMwtFeaturesOrBuilder() {
+        if (mwtFeaturesBuilder_ != null) {
+          return mwtFeaturesBuilder_.getMessageOrBuilder();
+        } else {
+          return mwtFeatures_ == null ?
+              edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.getDefaultInstance() : mwtFeatures_;
+        }
+      }
+      /**
+       * <pre>
+       * features on the MWT line itself, such as Typo=Yes
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.MapStringString mwtFeatures = 81;</code>
+       */
+      private com.google.protobuf.SingleFieldBuilderV3<
+          edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString, edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringStringOrBuilder> 
+          getMwtFeaturesFieldBuilder() {
+        if (mwtFeaturesBuilder_ == null) {
+          mwtFeaturesBuilder_ = new com.google.protobuf.SingleFieldBuilderV3<
+              edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString, edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringString.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.MapStringStringOrBuilder>(
+                  getMwtFeatures(),
+                  getParentForChildren(),
+                  isClean());
+          mwtFeatures_ = null;
+        }
+        return mwtFeaturesBuilder_;
+      }
+
       private long numericValue_ ;
       /**
        * <pre>
@@ -29758,7 +30021,7 @@ public final class CoreNLPProtos {
        */
       @java.lang.Override
       public boolean hasNumericValue() {
-        return ((bitField1_ & 0x08000000) != 0);
+        return ((bitField1_ & 0x10000000) != 0);
       }
       /**
        * <pre>
@@ -29784,7 +30047,7 @@ public final class CoreNLPProtos {
       public Builder setNumericValue(long value) {
 
         numericValue_ = value;
-        bitField1_ |= 0x08000000;
+        bitField1_ |= 0x10000000;
         onChanged();
         return this;
       }
@@ -29797,7 +30060,7 @@ public final class CoreNLPProtos {
        * @return This builder for chaining.
        */
       public Builder clearNumericValue() {
-        bitField1_ = (bitField1_ & ~0x08000000);
+        bitField1_ = (bitField1_ & ~0x10000000);
         numericValue_ = 0L;
         onChanged();
         return this;
@@ -29809,7 +30072,7 @@ public final class CoreNLPProtos {
        * @return Whether the numericType field is set.
        */
       public boolean hasNumericType() {
-        return ((bitField1_ & 0x10000000) != 0);
+        return ((bitField1_ & 0x20000000) != 0);
       }
       /**
        * <code>optional string numericType = 71;</code>
@@ -29855,7 +30118,7 @@ public final class CoreNLPProtos {
           java.lang.String value) {
         if (value == null) { throw new NullPointerException(); }
         numericType_ = value;
-        bitField1_ |= 0x10000000;
+        bitField1_ |= 0x20000000;
         onChanged();
         return this;
       }
@@ -29865,7 +30128,7 @@ public final class CoreNLPProtos {
        */
       public Builder clearNumericType() {
         numericType_ = getDefaultInstance().getNumericType();
-        bitField1_ = (bitField1_ & ~0x10000000);
+        bitField1_ = (bitField1_ & ~0x20000000);
         onChanged();
         return this;
       }
@@ -29878,7 +30141,7 @@ public final class CoreNLPProtos {
           com.google.protobuf.ByteString value) {
         if (value == null) { throw new NullPointerException(); }
         numericType_ = value;
-        bitField1_ |= 0x10000000;
+        bitField1_ |= 0x20000000;
         onChanged();
         return this;
       }
@@ -29890,7 +30153,7 @@ public final class CoreNLPProtos {
        */
       @java.lang.Override
       public boolean hasNumericCompositeValue() {
-        return ((bitField1_ & 0x20000000) != 0);
+        return ((bitField1_ & 0x40000000) != 0);
       }
       /**
        * <code>optional uint64 numericCompositeValue = 72;</code>
@@ -29908,7 +30171,7 @@ public final class CoreNLPProtos {
       public Builder setNumericCompositeValue(long value) {
 
         numericCompositeValue_ = value;
-        bitField1_ |= 0x20000000;
+        bitField1_ |= 0x40000000;
         onChanged();
         return this;
       }
@@ -29917,7 +30180,7 @@ public final class CoreNLPProtos {
        * @return This builder for chaining.
        */
       public Builder clearNumericCompositeValue() {
-        bitField1_ = (bitField1_ & ~0x20000000);
+        bitField1_ = (bitField1_ & ~0x40000000);
         numericCompositeValue_ = 0L;
         onChanged();
         return this;
@@ -29929,7 +30192,7 @@ public final class CoreNLPProtos {
        * @return Whether the numericCompositeType field is set.
        */
       public boolean hasNumericCompositeType() {
-        return ((bitField1_ & 0x40000000) != 0);
+        return ((bitField1_ & 0x80000000) != 0);
       }
       /**
        * <code>optional string numericCompositeType = 73;</code>
@@ -29975,7 +30238,7 @@ public final class CoreNLPProtos {
           java.lang.String value) {
         if (value == null) { throw new NullPointerException(); }
         numericCompositeType_ = value;
-        bitField1_ |= 0x40000000;
+        bitField1_ |= 0x80000000;
         onChanged();
         return this;
       }
@@ -29985,7 +30248,7 @@ public final class CoreNLPProtos {
        */
       public Builder clearNumericCompositeType() {
         numericCompositeType_ = getDefaultInstance().getNumericCompositeType();
-        bitField1_ = (bitField1_ & ~0x40000000);
+        bitField1_ = (bitField1_ & ~0x80000000);
         onChanged();
         return this;
       }
@@ -29998,7 +30261,7 @@ public final class CoreNLPProtos {
           com.google.protobuf.ByteString value) {
         if (value == null) { throw new NullPointerException(); }
         numericCompositeType_ = value;
-        bitField1_ |= 0x40000000;
+        bitField1_ |= 0x80000000;
         onChanged();
         return this;
       }
@@ -30010,7 +30273,7 @@ public final class CoreNLPProtos {
        */
       @java.lang.Override
       public boolean hasCodepointOffsetBegin() {
-        return ((bitField1_ & 0x80000000) != 0);
+        return ((bitField2_ & 0x00000001) != 0);
       }
       /**
        * <code>optional uint32 codepointOffsetBegin = 74;</code>
@@ -30028,7 +30291,7 @@ public final class CoreNLPProtos {
       public Builder setCodepointOffsetBegin(int value) {
 
         codepointOffsetBegin_ = value;
-        bitField1_ |= 0x80000000;
+        bitField2_ |= 0x00000001;
         onChanged();
         return this;
       }
@@ -30037,7 +30300,7 @@ public final class CoreNLPProtos {
        * @return This builder for chaining.
        */
       public Builder clearCodepointOffsetBegin() {
-        bitField1_ = (bitField1_ & ~0x80000000);
+        bitField2_ = (bitField2_ & ~0x00000001);
         codepointOffsetBegin_ = 0;
         onChanged();
         return this;
@@ -30050,7 +30313,7 @@ public final class CoreNLPProtos {
        */
       @java.lang.Override
       public boolean hasCodepointOffsetEnd() {
-        return ((bitField2_ & 0x00000001) != 0);
+        return ((bitField2_ & 0x00000002) != 0);
       }
       /**
        * <code>optional uint32 codepointOffsetEnd = 75;</code>
@@ -30068,7 +30331,7 @@ public final class CoreNLPProtos {
       public Builder setCodepointOffsetEnd(int value) {
 
         codepointOffsetEnd_ = value;
-        bitField2_ |= 0x00000001;
+        bitField2_ |= 0x00000002;
         onChanged();
         return this;
       }
@@ -30077,7 +30340,7 @@ public final class CoreNLPProtos {
        * @return This builder for chaining.
        */
       public Builder clearCodepointOffsetEnd() {
-        bitField2_ = (bitField2_ & ~0x00000001);
+        bitField2_ = (bitField2_ & ~0x00000002);
         codepointOffsetEnd_ = 0;
         onChanged();
         return this;
@@ -30102,7 +30365,7 @@ public final class CoreNLPProtos {
        */
       @java.lang.Override
       public boolean hasIndex() {
-        return ((bitField2_ & 0x00000002) != 0);
+        return ((bitField2_ & 0x00000004) != 0);
       }
       /**
        * <pre>
@@ -30144,7 +30407,7 @@ public final class CoreNLPProtos {
       public Builder setIndex(int value) {
 
         index_ = value;
-        bitField2_ |= 0x00000002;
+        bitField2_ |= 0x00000004;
         onChanged();
         return this;
       }
@@ -30165,7 +30428,7 @@ public final class CoreNLPProtos {
        * @return This builder for chaining.
        */
       public Builder clearIndex() {
-        bitField2_ = (bitField2_ & ~0x00000002);
+        bitField2_ = (bitField2_ & ~0x00000004);
         index_ = 0;
         onChanged();
         return this;
@@ -30178,7 +30441,7 @@ public final class CoreNLPProtos {
        */
       @java.lang.Override
       public boolean hasEmptyIndex() {
-        return ((bitField2_ & 0x00000004) != 0);
+        return ((bitField2_ & 0x00000008) != 0);
       }
       /**
        * <code>optional uint32 emptyIndex = 80;</code>
@@ -30196,7 +30459,7 @@ public final class CoreNLPProtos {
       public Builder setEmptyIndex(int value) {
 
         emptyIndex_ = value;
-        bitField2_ |= 0x00000004;
+        bitField2_ |= 0x00000008;
         onChanged();
         return this;
       }
@@ -30205,7 +30468,7 @@ public final class CoreNLPProtos {
        * @return This builder for chaining.
        */
       public Builder clearEmptyIndex() {
-        bitField2_ = (bitField2_ & ~0x00000004);
+        bitField2_ = (bitField2_ & ~0x00000008);
         emptyIndex_ = 0;
         onChanged();
         return this;
@@ -82005,41 +82268,171 @@ public final class CoreNLPProtos {
         int index);
 
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph> 
         getGraphList();
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph getGraph(int index);
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     int getGraphCount();
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder> 
         getGraphOrBuilderList();
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder getGraphOrBuilder(
+        int index);
+
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies> 
+        getSentenceList();
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies getSentence(int index);
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    int getSentenceCount();
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder> 
+        getSentenceOrBuilderList();
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder getSentenceOrBuilder(
+        int index);
+
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table> 
+        getTableList();
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table getTable(int index);
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    int getTableCount();
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder> 
+        getTableOrBuilderList();
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder getTableOrBuilder(
         int index);
   }
   /**
    * <pre>
    * A message for processing an Ssurgeon
-   * Each sentence stores information about the tokens making up the
-   * corresponding graph
+   * The sentences to edit can be sent two ways.  Each entry of graph
+   * is the basic dependency graph of one sentence, with its tokens in
+   * graph.token.  Each entry of sentence is one sentence with its
+   * tokens, its basic graph, and optionally its enhanced graph, in the
+   * same form as a SemgrexRequest.  The edits apply to every graph of a
+   * sentence: an edit which adds, removes, or renumbers words does so in
+   * both graphs, and the semgrex can search the enhanced graph with
+   * relations such as &gt;nsubj&#64;enhanced.  A request may use either or both.
    * An alternative would have been to use the existing Document or
    * Sentence classes, but the problem with that is it would be
-   * ambiguous which dependency object to use.  Another problem
-   * is that if the intent is to use multiple graphs from a
-   * Sentence, then edits to the nodes of one graph would show up
-   * in the nodes of the other graph (same backing CoreLabels)
-   * and the operations themselves may not have the intended effect.
+   * ambiguous which dependency object to use.
    * The Ssurgeon is composed of two pieces, the semgrex and the
    * ssurgeon operations, along with some optional documentation.
    * </pre>
@@ -82058,6 +82451,8 @@ public final class CoreNLPProtos {
     private SsurgeonRequest() {
       ssurgeon_ = java.util.Collections.emptyList();
       graph_ = java.util.Collections.emptyList();
+      sentence_ = java.util.Collections.emptyList();
+      table_ = java.util.Collections.emptyList();
     }
 
     @java.lang.Override
@@ -83408,6 +83803,1737 @@ public final class CoreNLPProtos {
 
     }
 
+    public interface TableOrBuilder extends
+        // @@protoc_insertion_point(interface_extends:edu.stanford.nlp.pipeline.SsurgeonRequest.Table)
+        com.google.protobuf.MessageOrBuilder {
+
+      /**
+       * <code>optional string name = 1;</code>
+       * @return Whether the name field is set.
+       */
+      boolean hasName();
+      /**
+       * <code>optional string name = 1;</code>
+       * @return The name.
+       */
+      java.lang.String getName();
+      /**
+       * <code>optional string name = 1;</code>
+       * @return The bytes for name.
+       */
+      com.google.protobuf.ByteString
+          getNameBytes();
+
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry> 
+          getEntryList();
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry getEntry(int index);
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      int getEntryCount();
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder> 
+          getEntryOrBuilderList();
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder getEntryOrBuilder(
+          int index);
+    }
+    /**
+     * <pre>
+     * A table for the remap operation, from each key to its value
+     * </pre>
+     *
+     * Protobuf type {@code edu.stanford.nlp.pipeline.SsurgeonRequest.Table}
+     */
+    public static final class Table extends
+        com.google.protobuf.GeneratedMessageV3 implements
+        // @@protoc_insertion_point(message_implements:edu.stanford.nlp.pipeline.SsurgeonRequest.Table)
+        TableOrBuilder {
+    private static final long serialVersionUID = 0L;
+      // Use Table.newBuilder() to construct.
+      private Table(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
+        super(builder);
+      }
+      private Table() {
+        name_ = "";
+        entry_ = java.util.Collections.emptyList();
+      }
+
+      @java.lang.Override
+      @SuppressWarnings({"unused"})
+      protected java.lang.Object newInstance(
+          UnusedPrivateParameter unused) {
+        return new Table();
+      }
+
+      public static final com.google.protobuf.Descriptors.Descriptor
+          getDescriptor() {
+        return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_descriptor;
+      }
+
+      @java.lang.Override
+      protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+          internalGetFieldAccessorTable() {
+        return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_fieldAccessorTable
+            .ensureFieldAccessorsInitialized(
+                edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.class, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder.class);
+      }
+
+      public interface EntryOrBuilder extends
+          // @@protoc_insertion_point(interface_extends:edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry)
+          com.google.protobuf.MessageOrBuilder {
+
+        /**
+         * <code>optional string key = 1;</code>
+         * @return Whether the key field is set.
+         */
+        boolean hasKey();
+        /**
+         * <code>optional string key = 1;</code>
+         * @return The key.
+         */
+        java.lang.String getKey();
+        /**
+         * <code>optional string key = 1;</code>
+         * @return The bytes for key.
+         */
+        com.google.protobuf.ByteString
+            getKeyBytes();
+
+        /**
+         * <code>optional string value = 2;</code>
+         * @return Whether the value field is set.
+         */
+        boolean hasValue();
+        /**
+         * <code>optional string value = 2;</code>
+         * @return The value.
+         */
+        java.lang.String getValue();
+        /**
+         * <code>optional string value = 2;</code>
+         * @return The bytes for value.
+         */
+        com.google.protobuf.ByteString
+            getValueBytes();
+      }
+      /**
+       * Protobuf type {@code edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry}
+       */
+      public static final class Entry extends
+          com.google.protobuf.GeneratedMessageV3 implements
+          // @@protoc_insertion_point(message_implements:edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry)
+          EntryOrBuilder {
+      private static final long serialVersionUID = 0L;
+        // Use Entry.newBuilder() to construct.
+        private Entry(com.google.protobuf.GeneratedMessageV3.Builder<?> builder) {
+          super(builder);
+        }
+        private Entry() {
+          key_ = "";
+          value_ = "";
+        }
+
+        @java.lang.Override
+        @SuppressWarnings({"unused"})
+        protected java.lang.Object newInstance(
+            UnusedPrivateParameter unused) {
+          return new Entry();
+        }
+
+        public static final com.google.protobuf.Descriptors.Descriptor
+            getDescriptor() {
+          return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_descriptor;
+        }
+
+        @java.lang.Override
+        protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+            internalGetFieldAccessorTable() {
+          return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_fieldAccessorTable
+              .ensureFieldAccessorsInitialized(
+                  edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.class, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder.class);
+        }
+
+        private int bitField0_;
+        public static final int KEY_FIELD_NUMBER = 1;
+        @SuppressWarnings("serial")
+        private volatile java.lang.Object key_ = "";
+        /**
+         * <code>optional string key = 1;</code>
+         * @return Whether the key field is set.
+         */
+        @java.lang.Override
+        public boolean hasKey() {
+          return ((bitField0_ & 0x00000001) != 0);
+        }
+        /**
+         * <code>optional string key = 1;</code>
+         * @return The key.
+         */
+        @java.lang.Override
+        public java.lang.String getKey() {
+          java.lang.Object ref = key_;
+          if (ref instanceof java.lang.String) {
+            return (java.lang.String) ref;
+          } else {
+            com.google.protobuf.ByteString bs = 
+                (com.google.protobuf.ByteString) ref;
+            java.lang.String s = bs.toStringUtf8();
+            if (bs.isValidUtf8()) {
+              key_ = s;
+            }
+            return s;
+          }
+        }
+        /**
+         * <code>optional string key = 1;</code>
+         * @return The bytes for key.
+         */
+        @java.lang.Override
+        public com.google.protobuf.ByteString
+            getKeyBytes() {
+          java.lang.Object ref = key_;
+          if (ref instanceof java.lang.String) {
+            com.google.protobuf.ByteString b = 
+                com.google.protobuf.ByteString.copyFromUtf8(
+                    (java.lang.String) ref);
+            key_ = b;
+            return b;
+          } else {
+            return (com.google.protobuf.ByteString) ref;
+          }
+        }
+
+        public static final int VALUE_FIELD_NUMBER = 2;
+        @SuppressWarnings("serial")
+        private volatile java.lang.Object value_ = "";
+        /**
+         * <code>optional string value = 2;</code>
+         * @return Whether the value field is set.
+         */
+        @java.lang.Override
+        public boolean hasValue() {
+          return ((bitField0_ & 0x00000002) != 0);
+        }
+        /**
+         * <code>optional string value = 2;</code>
+         * @return The value.
+         */
+        @java.lang.Override
+        public java.lang.String getValue() {
+          java.lang.Object ref = value_;
+          if (ref instanceof java.lang.String) {
+            return (java.lang.String) ref;
+          } else {
+            com.google.protobuf.ByteString bs = 
+                (com.google.protobuf.ByteString) ref;
+            java.lang.String s = bs.toStringUtf8();
+            if (bs.isValidUtf8()) {
+              value_ = s;
+            }
+            return s;
+          }
+        }
+        /**
+         * <code>optional string value = 2;</code>
+         * @return The bytes for value.
+         */
+        @java.lang.Override
+        public com.google.protobuf.ByteString
+            getValueBytes() {
+          java.lang.Object ref = value_;
+          if (ref instanceof java.lang.String) {
+            com.google.protobuf.ByteString b = 
+                com.google.protobuf.ByteString.copyFromUtf8(
+                    (java.lang.String) ref);
+            value_ = b;
+            return b;
+          } else {
+            return (com.google.protobuf.ByteString) ref;
+          }
+        }
+
+        private byte memoizedIsInitialized = -1;
+        @java.lang.Override
+        public final boolean isInitialized() {
+          byte isInitialized = memoizedIsInitialized;
+          if (isInitialized == 1) return true;
+          if (isInitialized == 0) return false;
+
+          memoizedIsInitialized = 1;
+          return true;
+        }
+
+        @java.lang.Override
+        public void writeTo(com.google.protobuf.CodedOutputStream output)
+                            throws java.io.IOException {
+          if (((bitField0_ & 0x00000001) != 0)) {
+            com.google.protobuf.GeneratedMessageV3.writeString(output, 1, key_);
+          }
+          if (((bitField0_ & 0x00000002) != 0)) {
+            com.google.protobuf.GeneratedMessageV3.writeString(output, 2, value_);
+          }
+          getUnknownFields().writeTo(output);
+        }
+
+        @java.lang.Override
+        public int getSerializedSize() {
+          int size = memoizedSize;
+          if (size != -1) return size;
+
+          size = 0;
+          if (((bitField0_ & 0x00000001) != 0)) {
+            size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, key_);
+          }
+          if (((bitField0_ & 0x00000002) != 0)) {
+            size += com.google.protobuf.GeneratedMessageV3.computeStringSize(2, value_);
+          }
+          size += getUnknownFields().getSerializedSize();
+          memoizedSize = size;
+          return size;
+        }
+
+        @java.lang.Override
+        public boolean equals(final java.lang.Object obj) {
+          if (obj == this) {
+           return true;
+          }
+          if (!(obj instanceof edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry)) {
+            return super.equals(obj);
+          }
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry other = (edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry) obj;
+
+          if (hasKey() != other.hasKey()) return false;
+          if (hasKey()) {
+            if (!getKey()
+                .equals(other.getKey())) return false;
+          }
+          if (hasValue() != other.hasValue()) return false;
+          if (hasValue()) {
+            if (!getValue()
+                .equals(other.getValue())) return false;
+          }
+          if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+          return true;
+        }
+
+        @java.lang.Override
+        public int hashCode() {
+          if (memoizedHashCode != 0) {
+            return memoizedHashCode;
+          }
+          int hash = 41;
+          hash = (19 * hash) + getDescriptor().hashCode();
+          if (hasKey()) {
+            hash = (37 * hash) + KEY_FIELD_NUMBER;
+            hash = (53 * hash) + getKey().hashCode();
+          }
+          if (hasValue()) {
+            hash = (37 * hash) + VALUE_FIELD_NUMBER;
+            hash = (53 * hash) + getValue().hashCode();
+          }
+          hash = (29 * hash) + getUnknownFields().hashCode();
+          memoizedHashCode = hash;
+          return hash;
+        }
+
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(
+            java.nio.ByteBuffer data)
+            throws com.google.protobuf.InvalidProtocolBufferException {
+          return PARSER.parseFrom(data);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(
+            java.nio.ByteBuffer data,
+            com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+            throws com.google.protobuf.InvalidProtocolBufferException {
+          return PARSER.parseFrom(data, extensionRegistry);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(
+            com.google.protobuf.ByteString data)
+            throws com.google.protobuf.InvalidProtocolBufferException {
+          return PARSER.parseFrom(data);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(
+            com.google.protobuf.ByteString data,
+            com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+            throws com.google.protobuf.InvalidProtocolBufferException {
+          return PARSER.parseFrom(data, extensionRegistry);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(byte[] data)
+            throws com.google.protobuf.InvalidProtocolBufferException {
+          return PARSER.parseFrom(data);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(
+            byte[] data,
+            com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+            throws com.google.protobuf.InvalidProtocolBufferException {
+          return PARSER.parseFrom(data, extensionRegistry);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(java.io.InputStream input)
+            throws java.io.IOException {
+          return com.google.protobuf.GeneratedMessageV3
+              .parseWithIOException(PARSER, input);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(
+            java.io.InputStream input,
+            com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+            throws java.io.IOException {
+          return com.google.protobuf.GeneratedMessageV3
+              .parseWithIOException(PARSER, input, extensionRegistry);
+        }
+
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseDelimitedFrom(java.io.InputStream input)
+            throws java.io.IOException {
+          return com.google.protobuf.GeneratedMessageV3
+              .parseDelimitedWithIOException(PARSER, input);
+        }
+
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseDelimitedFrom(
+            java.io.InputStream input,
+            com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+            throws java.io.IOException {
+          return com.google.protobuf.GeneratedMessageV3
+              .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(
+            com.google.protobuf.CodedInputStream input)
+            throws java.io.IOException {
+          return com.google.protobuf.GeneratedMessageV3
+              .parseWithIOException(PARSER, input);
+        }
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry parseFrom(
+            com.google.protobuf.CodedInputStream input,
+            com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+            throws java.io.IOException {
+          return com.google.protobuf.GeneratedMessageV3
+              .parseWithIOException(PARSER, input, extensionRegistry);
+        }
+
+        @java.lang.Override
+        public Builder newBuilderForType() { return newBuilder(); }
+        public static Builder newBuilder() {
+          return DEFAULT_INSTANCE.toBuilder();
+        }
+        public static Builder newBuilder(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry prototype) {
+          return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
+        }
+        @java.lang.Override
+        public Builder toBuilder() {
+          return this == DEFAULT_INSTANCE
+              ? new Builder() : new Builder().mergeFrom(this);
+        }
+
+        @java.lang.Override
+        protected Builder newBuilderForType(
+            com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+          Builder builder = new Builder(parent);
+          return builder;
+        }
+        /**
+         * Protobuf type {@code edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry}
+         */
+        public static final class Builder extends
+            com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
+            // @@protoc_insertion_point(builder_implements:edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry)
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder {
+          public static final com.google.protobuf.Descriptors.Descriptor
+              getDescriptor() {
+            return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_descriptor;
+          }
+
+          @java.lang.Override
+          protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+              internalGetFieldAccessorTable() {
+            return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_fieldAccessorTable
+                .ensureFieldAccessorsInitialized(
+                    edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.class, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder.class);
+          }
+
+          // Construct using edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.newBuilder()
+          private Builder() {
+
+          }
+
+          private Builder(
+              com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+            super(parent);
+
+          }
+          @java.lang.Override
+          public Builder clear() {
+            super.clear();
+            bitField0_ = 0;
+            key_ = "";
+            value_ = "";
+            return this;
+          }
+
+          @java.lang.Override
+          public com.google.protobuf.Descriptors.Descriptor
+              getDescriptorForType() {
+            return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_descriptor;
+          }
+
+          @java.lang.Override
+          public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry getDefaultInstanceForType() {
+            return edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.getDefaultInstance();
+          }
+
+          @java.lang.Override
+          public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry build() {
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry result = buildPartial();
+            if (!result.isInitialized()) {
+              throw newUninitializedMessageException(result);
+            }
+            return result;
+          }
+
+          @java.lang.Override
+          public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry buildPartial() {
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry result = new edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry(this);
+            if (bitField0_ != 0) { buildPartial0(result); }
+            onBuilt();
+            return result;
+          }
+
+          private void buildPartial0(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry result) {
+            int from_bitField0_ = bitField0_;
+            int to_bitField0_ = 0;
+            if (((from_bitField0_ & 0x00000001) != 0)) {
+              result.key_ = key_;
+              to_bitField0_ |= 0x00000001;
+            }
+            if (((from_bitField0_ & 0x00000002) != 0)) {
+              result.value_ = value_;
+              to_bitField0_ |= 0x00000002;
+            }
+            result.bitField0_ |= to_bitField0_;
+          }
+
+          @java.lang.Override
+          public Builder clone() {
+            return super.clone();
+          }
+          @java.lang.Override
+          public Builder setField(
+              com.google.protobuf.Descriptors.FieldDescriptor field,
+              java.lang.Object value) {
+            return super.setField(field, value);
+          }
+          @java.lang.Override
+          public Builder clearField(
+              com.google.protobuf.Descriptors.FieldDescriptor field) {
+            return super.clearField(field);
+          }
+          @java.lang.Override
+          public Builder clearOneof(
+              com.google.protobuf.Descriptors.OneofDescriptor oneof) {
+            return super.clearOneof(oneof);
+          }
+          @java.lang.Override
+          public Builder setRepeatedField(
+              com.google.protobuf.Descriptors.FieldDescriptor field,
+              int index, java.lang.Object value) {
+            return super.setRepeatedField(field, index, value);
+          }
+          @java.lang.Override
+          public Builder addRepeatedField(
+              com.google.protobuf.Descriptors.FieldDescriptor field,
+              java.lang.Object value) {
+            return super.addRepeatedField(field, value);
+          }
+          @java.lang.Override
+          public Builder mergeFrom(com.google.protobuf.Message other) {
+            if (other instanceof edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry) {
+              return mergeFrom((edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry)other);
+            } else {
+              super.mergeFrom(other);
+              return this;
+            }
+          }
+
+          public Builder mergeFrom(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry other) {
+            if (other == edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.getDefaultInstance()) return this;
+            if (other.hasKey()) {
+              key_ = other.key_;
+              bitField0_ |= 0x00000001;
+              onChanged();
+            }
+            if (other.hasValue()) {
+              value_ = other.value_;
+              bitField0_ |= 0x00000002;
+              onChanged();
+            }
+            this.mergeUnknownFields(other.getUnknownFields());
+            onChanged();
+            return this;
+          }
+
+          @java.lang.Override
+          public final boolean isInitialized() {
+            return true;
+          }
+
+          @java.lang.Override
+          public Builder mergeFrom(
+              com.google.protobuf.CodedInputStream input,
+              com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+              throws java.io.IOException {
+            if (extensionRegistry == null) {
+              throw new java.lang.NullPointerException();
+            }
+            try {
+              boolean done = false;
+              while (!done) {
+                int tag = input.readTag();
+                switch (tag) {
+                  case 0:
+                    done = true;
+                    break;
+                  case 10: {
+                    key_ = input.readBytes();
+                    bitField0_ |= 0x00000001;
+                    break;
+                  } // case 10
+                  case 18: {
+                    value_ = input.readBytes();
+                    bitField0_ |= 0x00000002;
+                    break;
+                  } // case 18
+                  default: {
+                    if (!super.parseUnknownField(input, extensionRegistry, tag)) {
+                      done = true; // was an endgroup tag
+                    }
+                    break;
+                  } // default:
+                } // switch (tag)
+              } // while (!done)
+            } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+              throw e.unwrapIOException();
+            } finally {
+              onChanged();
+            } // finally
+            return this;
+          }
+          private int bitField0_;
+
+          private java.lang.Object key_ = "";
+          /**
+           * <code>optional string key = 1;</code>
+           * @return Whether the key field is set.
+           */
+          public boolean hasKey() {
+            return ((bitField0_ & 0x00000001) != 0);
+          }
+          /**
+           * <code>optional string key = 1;</code>
+           * @return The key.
+           */
+          public java.lang.String getKey() {
+            java.lang.Object ref = key_;
+            if (!(ref instanceof java.lang.String)) {
+              com.google.protobuf.ByteString bs =
+                  (com.google.protobuf.ByteString) ref;
+              java.lang.String s = bs.toStringUtf8();
+              if (bs.isValidUtf8()) {
+                key_ = s;
+              }
+              return s;
+            } else {
+              return (java.lang.String) ref;
+            }
+          }
+          /**
+           * <code>optional string key = 1;</code>
+           * @return The bytes for key.
+           */
+          public com.google.protobuf.ByteString
+              getKeyBytes() {
+            java.lang.Object ref = key_;
+            if (ref instanceof String) {
+              com.google.protobuf.ByteString b = 
+                  com.google.protobuf.ByteString.copyFromUtf8(
+                      (java.lang.String) ref);
+              key_ = b;
+              return b;
+            } else {
+              return (com.google.protobuf.ByteString) ref;
+            }
+          }
+          /**
+           * <code>optional string key = 1;</code>
+           * @param value The key to set.
+           * @return This builder for chaining.
+           */
+          public Builder setKey(
+              java.lang.String value) {
+            if (value == null) { throw new NullPointerException(); }
+            key_ = value;
+            bitField0_ |= 0x00000001;
+            onChanged();
+            return this;
+          }
+          /**
+           * <code>optional string key = 1;</code>
+           * @return This builder for chaining.
+           */
+          public Builder clearKey() {
+            key_ = getDefaultInstance().getKey();
+            bitField0_ = (bitField0_ & ~0x00000001);
+            onChanged();
+            return this;
+          }
+          /**
+           * <code>optional string key = 1;</code>
+           * @param value The bytes for key to set.
+           * @return This builder for chaining.
+           */
+          public Builder setKeyBytes(
+              com.google.protobuf.ByteString value) {
+            if (value == null) { throw new NullPointerException(); }
+            key_ = value;
+            bitField0_ |= 0x00000001;
+            onChanged();
+            return this;
+          }
+
+          private java.lang.Object value_ = "";
+          /**
+           * <code>optional string value = 2;</code>
+           * @return Whether the value field is set.
+           */
+          public boolean hasValue() {
+            return ((bitField0_ & 0x00000002) != 0);
+          }
+          /**
+           * <code>optional string value = 2;</code>
+           * @return The value.
+           */
+          public java.lang.String getValue() {
+            java.lang.Object ref = value_;
+            if (!(ref instanceof java.lang.String)) {
+              com.google.protobuf.ByteString bs =
+                  (com.google.protobuf.ByteString) ref;
+              java.lang.String s = bs.toStringUtf8();
+              if (bs.isValidUtf8()) {
+                value_ = s;
+              }
+              return s;
+            } else {
+              return (java.lang.String) ref;
+            }
+          }
+          /**
+           * <code>optional string value = 2;</code>
+           * @return The bytes for value.
+           */
+          public com.google.protobuf.ByteString
+              getValueBytes() {
+            java.lang.Object ref = value_;
+            if (ref instanceof String) {
+              com.google.protobuf.ByteString b = 
+                  com.google.protobuf.ByteString.copyFromUtf8(
+                      (java.lang.String) ref);
+              value_ = b;
+              return b;
+            } else {
+              return (com.google.protobuf.ByteString) ref;
+            }
+          }
+          /**
+           * <code>optional string value = 2;</code>
+           * @param value The value to set.
+           * @return This builder for chaining.
+           */
+          public Builder setValue(
+              java.lang.String value) {
+            if (value == null) { throw new NullPointerException(); }
+            value_ = value;
+            bitField0_ |= 0x00000002;
+            onChanged();
+            return this;
+          }
+          /**
+           * <code>optional string value = 2;</code>
+           * @return This builder for chaining.
+           */
+          public Builder clearValue() {
+            value_ = getDefaultInstance().getValue();
+            bitField0_ = (bitField0_ & ~0x00000002);
+            onChanged();
+            return this;
+          }
+          /**
+           * <code>optional string value = 2;</code>
+           * @param value The bytes for value to set.
+           * @return This builder for chaining.
+           */
+          public Builder setValueBytes(
+              com.google.protobuf.ByteString value) {
+            if (value == null) { throw new NullPointerException(); }
+            value_ = value;
+            bitField0_ |= 0x00000002;
+            onChanged();
+            return this;
+          }
+          @java.lang.Override
+          public final Builder setUnknownFields(
+              final com.google.protobuf.UnknownFieldSet unknownFields) {
+            return super.setUnknownFields(unknownFields);
+          }
+
+          @java.lang.Override
+          public final Builder mergeUnknownFields(
+              final com.google.protobuf.UnknownFieldSet unknownFields) {
+            return super.mergeUnknownFields(unknownFields);
+          }
+
+
+          // @@protoc_insertion_point(builder_scope:edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry)
+        }
+
+        // @@protoc_insertion_point(class_scope:edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry)
+        private static final edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry DEFAULT_INSTANCE;
+        static {
+          DEFAULT_INSTANCE = new edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry();
+        }
+
+        public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry getDefaultInstance() {
+          return DEFAULT_INSTANCE;
+        }
+
+        @java.lang.Deprecated public static final com.google.protobuf.Parser<Entry>
+            PARSER = new com.google.protobuf.AbstractParser<Entry>() {
+          @java.lang.Override
+          public Entry parsePartialFrom(
+              com.google.protobuf.CodedInputStream input,
+              com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+              throws com.google.protobuf.InvalidProtocolBufferException {
+            Builder builder = newBuilder();
+            try {
+              builder.mergeFrom(input, extensionRegistry);
+            } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+              throw e.setUnfinishedMessage(builder.buildPartial());
+            } catch (com.google.protobuf.UninitializedMessageException e) {
+              throw e.asInvalidProtocolBufferException().setUnfinishedMessage(builder.buildPartial());
+            } catch (java.io.IOException e) {
+              throw new com.google.protobuf.InvalidProtocolBufferException(e)
+                  .setUnfinishedMessage(builder.buildPartial());
+            }
+            return builder.buildPartial();
+          }
+        };
+
+        public static com.google.protobuf.Parser<Entry> parser() {
+          return PARSER;
+        }
+
+        @java.lang.Override
+        public com.google.protobuf.Parser<Entry> getParserForType() {
+          return PARSER;
+        }
+
+        @java.lang.Override
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry getDefaultInstanceForType() {
+          return DEFAULT_INSTANCE;
+        }
+
+      }
+
+      private int bitField0_;
+      public static final int NAME_FIELD_NUMBER = 1;
+      @SuppressWarnings("serial")
+      private volatile java.lang.Object name_ = "";
+      /**
+       * <code>optional string name = 1;</code>
+       * @return Whether the name field is set.
+       */
+      @java.lang.Override
+      public boolean hasName() {
+        return ((bitField0_ & 0x00000001) != 0);
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       * @return The name.
+       */
+      @java.lang.Override
+      public java.lang.String getName() {
+        java.lang.Object ref = name_;
+        if (ref instanceof java.lang.String) {
+          return (java.lang.String) ref;
+        } else {
+          com.google.protobuf.ByteString bs = 
+              (com.google.protobuf.ByteString) ref;
+          java.lang.String s = bs.toStringUtf8();
+          if (bs.isValidUtf8()) {
+            name_ = s;
+          }
+          return s;
+        }
+      }
+      /**
+       * <code>optional string name = 1;</code>
+       * @return The bytes for name.
+       */
+      @java.lang.Override
+      public com.google.protobuf.ByteString
+          getNameBytes() {
+        java.lang.Object ref = name_;
+        if (ref instanceof java.lang.String) {
+          com.google.protobuf.ByteString b = 
+              com.google.protobuf.ByteString.copyFromUtf8(
+                  (java.lang.String) ref);
+          name_ = b;
+          return b;
+        } else {
+          return (com.google.protobuf.ByteString) ref;
+        }
+      }
+
+      public static final int ENTRY_FIELD_NUMBER = 2;
+      @SuppressWarnings("serial")
+      private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry> entry_;
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      @java.lang.Override
+      public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry> getEntryList() {
+        return entry_;
+      }
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      @java.lang.Override
+      public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder> 
+          getEntryOrBuilderList() {
+        return entry_;
+      }
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      @java.lang.Override
+      public int getEntryCount() {
+        return entry_.size();
+      }
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      @java.lang.Override
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry getEntry(int index) {
+        return entry_.get(index);
+      }
+      /**
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+       */
+      @java.lang.Override
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder getEntryOrBuilder(
+          int index) {
+        return entry_.get(index);
+      }
+
+      private byte memoizedIsInitialized = -1;
+      @java.lang.Override
+      public final boolean isInitialized() {
+        byte isInitialized = memoizedIsInitialized;
+        if (isInitialized == 1) return true;
+        if (isInitialized == 0) return false;
+
+        memoizedIsInitialized = 1;
+        return true;
+      }
+
+      @java.lang.Override
+      public void writeTo(com.google.protobuf.CodedOutputStream output)
+                          throws java.io.IOException {
+        if (((bitField0_ & 0x00000001) != 0)) {
+          com.google.protobuf.GeneratedMessageV3.writeString(output, 1, name_);
+        }
+        for (int i = 0; i < entry_.size(); i++) {
+          output.writeMessage(2, entry_.get(i));
+        }
+        getUnknownFields().writeTo(output);
+      }
+
+      @java.lang.Override
+      public int getSerializedSize() {
+        int size = memoizedSize;
+        if (size != -1) return size;
+
+        size = 0;
+        if (((bitField0_ & 0x00000001) != 0)) {
+          size += com.google.protobuf.GeneratedMessageV3.computeStringSize(1, name_);
+        }
+        for (int i = 0; i < entry_.size(); i++) {
+          size += com.google.protobuf.CodedOutputStream
+            .computeMessageSize(2, entry_.get(i));
+        }
+        size += getUnknownFields().getSerializedSize();
+        memoizedSize = size;
+        return size;
+      }
+
+      @java.lang.Override
+      public boolean equals(final java.lang.Object obj) {
+        if (obj == this) {
+         return true;
+        }
+        if (!(obj instanceof edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table)) {
+          return super.equals(obj);
+        }
+        edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table other = (edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table) obj;
+
+        if (hasName() != other.hasName()) return false;
+        if (hasName()) {
+          if (!getName()
+              .equals(other.getName())) return false;
+        }
+        if (!getEntryList()
+            .equals(other.getEntryList())) return false;
+        if (!getUnknownFields().equals(other.getUnknownFields())) return false;
+        return true;
+      }
+
+      @java.lang.Override
+      public int hashCode() {
+        if (memoizedHashCode != 0) {
+          return memoizedHashCode;
+        }
+        int hash = 41;
+        hash = (19 * hash) + getDescriptor().hashCode();
+        if (hasName()) {
+          hash = (37 * hash) + NAME_FIELD_NUMBER;
+          hash = (53 * hash) + getName().hashCode();
+        }
+        if (getEntryCount() > 0) {
+          hash = (37 * hash) + ENTRY_FIELD_NUMBER;
+          hash = (53 * hash) + getEntryList().hashCode();
+        }
+        hash = (29 * hash) + getUnknownFields().hashCode();
+        memoizedHashCode = hash;
+        return hash;
+      }
+
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(
+          java.nio.ByteBuffer data)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return PARSER.parseFrom(data);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(
+          java.nio.ByteBuffer data,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return PARSER.parseFrom(data, extensionRegistry);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(
+          com.google.protobuf.ByteString data)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return PARSER.parseFrom(data);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(
+          com.google.protobuf.ByteString data,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return PARSER.parseFrom(data, extensionRegistry);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(byte[] data)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return PARSER.parseFrom(data);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(
+          byte[] data,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws com.google.protobuf.InvalidProtocolBufferException {
+        return PARSER.parseFrom(data, extensionRegistry);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(java.io.InputStream input)
+          throws java.io.IOException {
+        return com.google.protobuf.GeneratedMessageV3
+            .parseWithIOException(PARSER, input);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(
+          java.io.InputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        return com.google.protobuf.GeneratedMessageV3
+            .parseWithIOException(PARSER, input, extensionRegistry);
+      }
+
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseDelimitedFrom(java.io.InputStream input)
+          throws java.io.IOException {
+        return com.google.protobuf.GeneratedMessageV3
+            .parseDelimitedWithIOException(PARSER, input);
+      }
+
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseDelimitedFrom(
+          java.io.InputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        return com.google.protobuf.GeneratedMessageV3
+            .parseDelimitedWithIOException(PARSER, input, extensionRegistry);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(
+          com.google.protobuf.CodedInputStream input)
+          throws java.io.IOException {
+        return com.google.protobuf.GeneratedMessageV3
+            .parseWithIOException(PARSER, input);
+      }
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table parseFrom(
+          com.google.protobuf.CodedInputStream input,
+          com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+          throws java.io.IOException {
+        return com.google.protobuf.GeneratedMessageV3
+            .parseWithIOException(PARSER, input, extensionRegistry);
+      }
+
+      @java.lang.Override
+      public Builder newBuilderForType() { return newBuilder(); }
+      public static Builder newBuilder() {
+        return DEFAULT_INSTANCE.toBuilder();
+      }
+      public static Builder newBuilder(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table prototype) {
+        return DEFAULT_INSTANCE.toBuilder().mergeFrom(prototype);
+      }
+      @java.lang.Override
+      public Builder toBuilder() {
+        return this == DEFAULT_INSTANCE
+            ? new Builder() : new Builder().mergeFrom(this);
+      }
+
+      @java.lang.Override
+      protected Builder newBuilderForType(
+          com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+        Builder builder = new Builder(parent);
+        return builder;
+      }
+      /**
+       * <pre>
+       * A table for the remap operation, from each key to its value
+       * </pre>
+       *
+       * Protobuf type {@code edu.stanford.nlp.pipeline.SsurgeonRequest.Table}
+       */
+      public static final class Builder extends
+          com.google.protobuf.GeneratedMessageV3.Builder<Builder> implements
+          // @@protoc_insertion_point(builder_implements:edu.stanford.nlp.pipeline.SsurgeonRequest.Table)
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder {
+        public static final com.google.protobuf.Descriptors.Descriptor
+            getDescriptor() {
+          return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_descriptor;
+        }
+
+        @java.lang.Override
+        protected com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+            internalGetFieldAccessorTable() {
+          return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_fieldAccessorTable
+              .ensureFieldAccessorsInitialized(
+                  edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.class, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder.class);
+        }
+
+        // Construct using edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.newBuilder()
+        private Builder() {
+
+        }
+
+        private Builder(
+            com.google.protobuf.GeneratedMessageV3.BuilderParent parent) {
+          super(parent);
+
+        }
+        @java.lang.Override
+        public Builder clear() {
+          super.clear();
+          bitField0_ = 0;
+          name_ = "";
+          if (entryBuilder_ == null) {
+            entry_ = java.util.Collections.emptyList();
+          } else {
+            entry_ = null;
+            entryBuilder_.clear();
+          }
+          bitField0_ = (bitField0_ & ~0x00000002);
+          return this;
+        }
+
+        @java.lang.Override
+        public com.google.protobuf.Descriptors.Descriptor
+            getDescriptorForType() {
+          return edu.stanford.nlp.pipeline.CoreNLPProtos.internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_descriptor;
+        }
+
+        @java.lang.Override
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table getDefaultInstanceForType() {
+          return edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.getDefaultInstance();
+        }
+
+        @java.lang.Override
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table build() {
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table result = buildPartial();
+          if (!result.isInitialized()) {
+            throw newUninitializedMessageException(result);
+          }
+          return result;
+        }
+
+        @java.lang.Override
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table buildPartial() {
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table result = new edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table(this);
+          buildPartialRepeatedFields(result);
+          if (bitField0_ != 0) { buildPartial0(result); }
+          onBuilt();
+          return result;
+        }
+
+        private void buildPartialRepeatedFields(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table result) {
+          if (entryBuilder_ == null) {
+            if (((bitField0_ & 0x00000002) != 0)) {
+              entry_ = java.util.Collections.unmodifiableList(entry_);
+              bitField0_ = (bitField0_ & ~0x00000002);
+            }
+            result.entry_ = entry_;
+          } else {
+            result.entry_ = entryBuilder_.build();
+          }
+        }
+
+        private void buildPartial0(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table result) {
+          int from_bitField0_ = bitField0_;
+          int to_bitField0_ = 0;
+          if (((from_bitField0_ & 0x00000001) != 0)) {
+            result.name_ = name_;
+            to_bitField0_ |= 0x00000001;
+          }
+          result.bitField0_ |= to_bitField0_;
+        }
+
+        @java.lang.Override
+        public Builder clone() {
+          return super.clone();
+        }
+        @java.lang.Override
+        public Builder setField(
+            com.google.protobuf.Descriptors.FieldDescriptor field,
+            java.lang.Object value) {
+          return super.setField(field, value);
+        }
+        @java.lang.Override
+        public Builder clearField(
+            com.google.protobuf.Descriptors.FieldDescriptor field) {
+          return super.clearField(field);
+        }
+        @java.lang.Override
+        public Builder clearOneof(
+            com.google.protobuf.Descriptors.OneofDescriptor oneof) {
+          return super.clearOneof(oneof);
+        }
+        @java.lang.Override
+        public Builder setRepeatedField(
+            com.google.protobuf.Descriptors.FieldDescriptor field,
+            int index, java.lang.Object value) {
+          return super.setRepeatedField(field, index, value);
+        }
+        @java.lang.Override
+        public Builder addRepeatedField(
+            com.google.protobuf.Descriptors.FieldDescriptor field,
+            java.lang.Object value) {
+          return super.addRepeatedField(field, value);
+        }
+        @java.lang.Override
+        public Builder mergeFrom(com.google.protobuf.Message other) {
+          if (other instanceof edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table) {
+            return mergeFrom((edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table)other);
+          } else {
+            super.mergeFrom(other);
+            return this;
+          }
+        }
+
+        public Builder mergeFrom(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table other) {
+          if (other == edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.getDefaultInstance()) return this;
+          if (other.hasName()) {
+            name_ = other.name_;
+            bitField0_ |= 0x00000001;
+            onChanged();
+          }
+          if (entryBuilder_ == null) {
+            if (!other.entry_.isEmpty()) {
+              if (entry_.isEmpty()) {
+                entry_ = other.entry_;
+                bitField0_ = (bitField0_ & ~0x00000002);
+              } else {
+                ensureEntryIsMutable();
+                entry_.addAll(other.entry_);
+              }
+              onChanged();
+            }
+          } else {
+            if (!other.entry_.isEmpty()) {
+              if (entryBuilder_.isEmpty()) {
+                entryBuilder_.dispose();
+                entryBuilder_ = null;
+                entry_ = other.entry_;
+                bitField0_ = (bitField0_ & ~0x00000002);
+                entryBuilder_ = 
+                  com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
+                     getEntryFieldBuilder() : null;
+              } else {
+                entryBuilder_.addAllMessages(other.entry_);
+              }
+            }
+          }
+          this.mergeUnknownFields(other.getUnknownFields());
+          onChanged();
+          return this;
+        }
+
+        @java.lang.Override
+        public final boolean isInitialized() {
+          return true;
+        }
+
+        @java.lang.Override
+        public Builder mergeFrom(
+            com.google.protobuf.CodedInputStream input,
+            com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+            throws java.io.IOException {
+          if (extensionRegistry == null) {
+            throw new java.lang.NullPointerException();
+          }
+          try {
+            boolean done = false;
+            while (!done) {
+              int tag = input.readTag();
+              switch (tag) {
+                case 0:
+                  done = true;
+                  break;
+                case 10: {
+                  name_ = input.readBytes();
+                  bitField0_ |= 0x00000001;
+                  break;
+                } // case 10
+                case 18: {
+                  edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry m =
+                      input.readMessage(
+                          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.PARSER,
+                          extensionRegistry);
+                  if (entryBuilder_ == null) {
+                    ensureEntryIsMutable();
+                    entry_.add(m);
+                  } else {
+                    entryBuilder_.addMessage(m);
+                  }
+                  break;
+                } // case 18
+                default: {
+                  if (!super.parseUnknownField(input, extensionRegistry, tag)) {
+                    done = true; // was an endgroup tag
+                  }
+                  break;
+                } // default:
+              } // switch (tag)
+            } // while (!done)
+          } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+            throw e.unwrapIOException();
+          } finally {
+            onChanged();
+          } // finally
+          return this;
+        }
+        private int bitField0_;
+
+        private java.lang.Object name_ = "";
+        /**
+         * <code>optional string name = 1;</code>
+         * @return Whether the name field is set.
+         */
+        public boolean hasName() {
+          return ((bitField0_ & 0x00000001) != 0);
+        }
+        /**
+         * <code>optional string name = 1;</code>
+         * @return The name.
+         */
+        public java.lang.String getName() {
+          java.lang.Object ref = name_;
+          if (!(ref instanceof java.lang.String)) {
+            com.google.protobuf.ByteString bs =
+                (com.google.protobuf.ByteString) ref;
+            java.lang.String s = bs.toStringUtf8();
+            if (bs.isValidUtf8()) {
+              name_ = s;
+            }
+            return s;
+          } else {
+            return (java.lang.String) ref;
+          }
+        }
+        /**
+         * <code>optional string name = 1;</code>
+         * @return The bytes for name.
+         */
+        public com.google.protobuf.ByteString
+            getNameBytes() {
+          java.lang.Object ref = name_;
+          if (ref instanceof String) {
+            com.google.protobuf.ByteString b = 
+                com.google.protobuf.ByteString.copyFromUtf8(
+                    (java.lang.String) ref);
+            name_ = b;
+            return b;
+          } else {
+            return (com.google.protobuf.ByteString) ref;
+          }
+        }
+        /**
+         * <code>optional string name = 1;</code>
+         * @param value The name to set.
+         * @return This builder for chaining.
+         */
+        public Builder setName(
+            java.lang.String value) {
+          if (value == null) { throw new NullPointerException(); }
+          name_ = value;
+          bitField0_ |= 0x00000001;
+          onChanged();
+          return this;
+        }
+        /**
+         * <code>optional string name = 1;</code>
+         * @return This builder for chaining.
+         */
+        public Builder clearName() {
+          name_ = getDefaultInstance().getName();
+          bitField0_ = (bitField0_ & ~0x00000001);
+          onChanged();
+          return this;
+        }
+        /**
+         * <code>optional string name = 1;</code>
+         * @param value The bytes for name to set.
+         * @return This builder for chaining.
+         */
+        public Builder setNameBytes(
+            com.google.protobuf.ByteString value) {
+          if (value == null) { throw new NullPointerException(); }
+          name_ = value;
+          bitField0_ |= 0x00000001;
+          onChanged();
+          return this;
+        }
+
+        private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry> entry_ =
+          java.util.Collections.emptyList();
+        private void ensureEntryIsMutable() {
+          if (!((bitField0_ & 0x00000002) != 0)) {
+            entry_ = new java.util.ArrayList<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry>(entry_);
+            bitField0_ |= 0x00000002;
+           }
+        }
+
+        private com.google.protobuf.RepeatedFieldBuilderV3<
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder> entryBuilder_;
+
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry> getEntryList() {
+          if (entryBuilder_ == null) {
+            return java.util.Collections.unmodifiableList(entry_);
+          } else {
+            return entryBuilder_.getMessageList();
+          }
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public int getEntryCount() {
+          if (entryBuilder_ == null) {
+            return entry_.size();
+          } else {
+            return entryBuilder_.getCount();
+          }
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry getEntry(int index) {
+          if (entryBuilder_ == null) {
+            return entry_.get(index);
+          } else {
+            return entryBuilder_.getMessage(index);
+          }
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder setEntry(
+            int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry value) {
+          if (entryBuilder_ == null) {
+            if (value == null) {
+              throw new NullPointerException();
+            }
+            ensureEntryIsMutable();
+            entry_.set(index, value);
+            onChanged();
+          } else {
+            entryBuilder_.setMessage(index, value);
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder setEntry(
+            int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder builderForValue) {
+          if (entryBuilder_ == null) {
+            ensureEntryIsMutable();
+            entry_.set(index, builderForValue.build());
+            onChanged();
+          } else {
+            entryBuilder_.setMessage(index, builderForValue.build());
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder addEntry(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry value) {
+          if (entryBuilder_ == null) {
+            if (value == null) {
+              throw new NullPointerException();
+            }
+            ensureEntryIsMutable();
+            entry_.add(value);
+            onChanged();
+          } else {
+            entryBuilder_.addMessage(value);
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder addEntry(
+            int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry value) {
+          if (entryBuilder_ == null) {
+            if (value == null) {
+              throw new NullPointerException();
+            }
+            ensureEntryIsMutable();
+            entry_.add(index, value);
+            onChanged();
+          } else {
+            entryBuilder_.addMessage(index, value);
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder addEntry(
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder builderForValue) {
+          if (entryBuilder_ == null) {
+            ensureEntryIsMutable();
+            entry_.add(builderForValue.build());
+            onChanged();
+          } else {
+            entryBuilder_.addMessage(builderForValue.build());
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder addEntry(
+            int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder builderForValue) {
+          if (entryBuilder_ == null) {
+            ensureEntryIsMutable();
+            entry_.add(index, builderForValue.build());
+            onChanged();
+          } else {
+            entryBuilder_.addMessage(index, builderForValue.build());
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder addAllEntry(
+            java.lang.Iterable<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry> values) {
+          if (entryBuilder_ == null) {
+            ensureEntryIsMutable();
+            com.google.protobuf.AbstractMessageLite.Builder.addAll(
+                values, entry_);
+            onChanged();
+          } else {
+            entryBuilder_.addAllMessages(values);
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder clearEntry() {
+          if (entryBuilder_ == null) {
+            entry_ = java.util.Collections.emptyList();
+            bitField0_ = (bitField0_ & ~0x00000002);
+            onChanged();
+          } else {
+            entryBuilder_.clear();
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public Builder removeEntry(int index) {
+          if (entryBuilder_ == null) {
+            ensureEntryIsMutable();
+            entry_.remove(index);
+            onChanged();
+          } else {
+            entryBuilder_.remove(index);
+          }
+          return this;
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder getEntryBuilder(
+            int index) {
+          return getEntryFieldBuilder().getBuilder(index);
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder getEntryOrBuilder(
+            int index) {
+          if (entryBuilder_ == null) {
+            return entry_.get(index);  } else {
+            return entryBuilder_.getMessageOrBuilder(index);
+          }
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder> 
+             getEntryOrBuilderList() {
+          if (entryBuilder_ != null) {
+            return entryBuilder_.getMessageOrBuilderList();
+          } else {
+            return java.util.Collections.unmodifiableList(entry_);
+          }
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder addEntryBuilder() {
+          return getEntryFieldBuilder().addBuilder(
+              edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.getDefaultInstance());
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder addEntryBuilder(
+            int index) {
+          return getEntryFieldBuilder().addBuilder(
+              index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.getDefaultInstance());
+        }
+        /**
+         * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table.Entry entry = 2;</code>
+         */
+        public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder> 
+             getEntryBuilderList() {
+          return getEntryFieldBuilder().getBuilderList();
+        }
+        private com.google.protobuf.RepeatedFieldBuilderV3<
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder> 
+            getEntryFieldBuilder() {
+          if (entryBuilder_ == null) {
+            entryBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+                edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Entry.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.EntryOrBuilder>(
+                    entry_,
+                    ((bitField0_ & 0x00000002) != 0),
+                    getParentForChildren(),
+                    isClean());
+            entry_ = null;
+          }
+          return entryBuilder_;
+        }
+        @java.lang.Override
+        public final Builder setUnknownFields(
+            final com.google.protobuf.UnknownFieldSet unknownFields) {
+          return super.setUnknownFields(unknownFields);
+        }
+
+        @java.lang.Override
+        public final Builder mergeUnknownFields(
+            final com.google.protobuf.UnknownFieldSet unknownFields) {
+          return super.mergeUnknownFields(unknownFields);
+        }
+
+
+        // @@protoc_insertion_point(builder_scope:edu.stanford.nlp.pipeline.SsurgeonRequest.Table)
+      }
+
+      // @@protoc_insertion_point(class_scope:edu.stanford.nlp.pipeline.SsurgeonRequest.Table)
+      private static final edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table DEFAULT_INSTANCE;
+      static {
+        DEFAULT_INSTANCE = new edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table();
+      }
+
+      public static edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table getDefaultInstance() {
+        return DEFAULT_INSTANCE;
+      }
+
+      @java.lang.Deprecated public static final com.google.protobuf.Parser<Table>
+          PARSER = new com.google.protobuf.AbstractParser<Table>() {
+        @java.lang.Override
+        public Table parsePartialFrom(
+            com.google.protobuf.CodedInputStream input,
+            com.google.protobuf.ExtensionRegistryLite extensionRegistry)
+            throws com.google.protobuf.InvalidProtocolBufferException {
+          Builder builder = newBuilder();
+          try {
+            builder.mergeFrom(input, extensionRegistry);
+          } catch (com.google.protobuf.InvalidProtocolBufferException e) {
+            throw e.setUnfinishedMessage(builder.buildPartial());
+          } catch (com.google.protobuf.UninitializedMessageException e) {
+            throw e.asInvalidProtocolBufferException().setUnfinishedMessage(builder.buildPartial());
+          } catch (java.io.IOException e) {
+            throw new com.google.protobuf.InvalidProtocolBufferException(e)
+                .setUnfinishedMessage(builder.buildPartial());
+          }
+          return builder.buildPartial();
+        }
+      };
+
+      public static com.google.protobuf.Parser<Table> parser() {
+        return PARSER;
+      }
+
+      @java.lang.Override
+      public com.google.protobuf.Parser<Table> getParserForType() {
+        return PARSER;
+      }
+
+      @java.lang.Override
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table getDefaultInstanceForType() {
+        return DEFAULT_INSTANCE;
+      }
+
+    }
+
     public static final int SSURGEON_FIELD_NUMBER = 1;
     @SuppressWarnings("serial")
     private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Ssurgeon> ssurgeon_;
@@ -83453,6 +85579,10 @@ public final class CoreNLPProtos {
     @SuppressWarnings("serial")
     private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph> graph_;
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     @java.lang.Override
@@ -83460,6 +85590,10 @@ public final class CoreNLPProtos {
       return graph_;
     }
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     @java.lang.Override
@@ -83468,6 +85602,10 @@ public final class CoreNLPProtos {
       return graph_;
     }
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     @java.lang.Override
@@ -83475,6 +85613,10 @@ public final class CoreNLPProtos {
       return graph_.size();
     }
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     @java.lang.Override
@@ -83482,12 +85624,158 @@ public final class CoreNLPProtos {
       return graph_.get(index);
     }
     /**
+     * <pre>
+     * One basic graph per sentence, with its tokens in graph.token
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
      */
     @java.lang.Override
     public edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder getGraphOrBuilder(
         int index) {
       return graph_.get(index);
+    }
+
+    public static final int SENTENCE_FIELD_NUMBER = 3;
+    @SuppressWarnings("serial")
+    private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies> sentence_;
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    @java.lang.Override
+    public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies> getSentenceList() {
+      return sentence_;
+    }
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    @java.lang.Override
+    public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder> 
+        getSentenceOrBuilderList() {
+      return sentence_;
+    }
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    @java.lang.Override
+    public int getSentenceCount() {
+      return sentence_.size();
+    }
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    @java.lang.Override
+    public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies getSentence(int index) {
+      return sentence_.get(index);
+    }
+    /**
+     * <pre>
+     * One sentence per entry, with its tokens, its basic graph, and
+     * optionally its enhanced graph.  This is the same message a
+     * SemgrexRequest uses, so a sentence built for one can be sent to
+     * the other
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+     */
+    @java.lang.Override
+    public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder getSentenceOrBuilder(
+        int index) {
+      return sentence_.get(index);
+    }
+
+    public static final int TABLE_FIELD_NUMBER = 4;
+    @SuppressWarnings("serial")
+    private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table> table_;
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    @java.lang.Override
+    public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table> getTableList() {
+      return table_;
+    }
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    @java.lang.Override
+    public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder> 
+        getTableOrBuilderList() {
+      return table_;
+    }
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    @java.lang.Override
+    public int getTableCount() {
+      return table_.size();
+    }
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    @java.lang.Override
+    public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table getTable(int index) {
+      return table_.get(index);
+    }
+    /**
+     * <pre>
+     * The tables which the remap operations of every Ssurgeon in the
+     * request can use, by name
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+     */
+    @java.lang.Override
+    public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder getTableOrBuilder(
+        int index) {
+      return table_.get(index);
     }
 
     private byte memoizedIsInitialized = -1;
@@ -83499,6 +85787,12 @@ public final class CoreNLPProtos {
 
       for (int i = 0; i < getGraphCount(); i++) {
         if (!getGraph(i).isInitialized()) {
+          memoizedIsInitialized = 0;
+          return false;
+        }
+      }
+      for (int i = 0; i < getSentenceCount(); i++) {
+        if (!getSentence(i).isInitialized()) {
           memoizedIsInitialized = 0;
           return false;
         }
@@ -83516,6 +85810,12 @@ public final class CoreNLPProtos {
       for (int i = 0; i < graph_.size(); i++) {
         output.writeMessage(2, graph_.get(i));
       }
+      for (int i = 0; i < sentence_.size(); i++) {
+        output.writeMessage(3, sentence_.get(i));
+      }
+      for (int i = 0; i < table_.size(); i++) {
+        output.writeMessage(4, table_.get(i));
+      }
       getUnknownFields().writeTo(output);
     }
 
@@ -83532,6 +85832,14 @@ public final class CoreNLPProtos {
       for (int i = 0; i < graph_.size(); i++) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(2, graph_.get(i));
+      }
+      for (int i = 0; i < sentence_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(3, sentence_.get(i));
+      }
+      for (int i = 0; i < table_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(4, table_.get(i));
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -83552,6 +85860,10 @@ public final class CoreNLPProtos {
           .equals(other.getSsurgeonList())) return false;
       if (!getGraphList()
           .equals(other.getGraphList())) return false;
+      if (!getSentenceList()
+          .equals(other.getSentenceList())) return false;
+      if (!getTableList()
+          .equals(other.getTableList())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -83570,6 +85882,14 @@ public final class CoreNLPProtos {
       if (getGraphCount() > 0) {
         hash = (37 * hash) + GRAPH_FIELD_NUMBER;
         hash = (53 * hash) + getGraphList().hashCode();
+      }
+      if (getSentenceCount() > 0) {
+        hash = (37 * hash) + SENTENCE_FIELD_NUMBER;
+        hash = (53 * hash) + getSentenceList().hashCode();
+      }
+      if (getTableCount() > 0) {
+        hash = (37 * hash) + TABLE_FIELD_NUMBER;
+        hash = (53 * hash) + getTableList().hashCode();
       }
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
@@ -83671,15 +85991,17 @@ public final class CoreNLPProtos {
     /**
      * <pre>
      * A message for processing an Ssurgeon
-     * Each sentence stores information about the tokens making up the
-     * corresponding graph
+     * The sentences to edit can be sent two ways.  Each entry of graph
+     * is the basic dependency graph of one sentence, with its tokens in
+     * graph.token.  Each entry of sentence is one sentence with its
+     * tokens, its basic graph, and optionally its enhanced graph, in the
+     * same form as a SemgrexRequest.  The edits apply to every graph of a
+     * sentence: an edit which adds, removes, or renumbers words does so in
+     * both graphs, and the semgrex can search the enhanced graph with
+     * relations such as &gt;nsubj&#64;enhanced.  A request may use either or both.
      * An alternative would have been to use the existing Document or
      * Sentence classes, but the problem with that is it would be
-     * ambiguous which dependency object to use.  Another problem
-     * is that if the intent is to use multiple graphs from a
-     * Sentence, then edits to the nodes of one graph would show up
-     * in the nodes of the other graph (same backing CoreLabels)
-     * and the operations themselves may not have the intended effect.
+     * ambiguous which dependency object to use.
      * The Ssurgeon is composed of two pieces, the semgrex and the
      * ssurgeon operations, along with some optional documentation.
      * </pre>
@@ -83731,6 +86053,20 @@ public final class CoreNLPProtos {
           graphBuilder_.clear();
         }
         bitField0_ = (bitField0_ & ~0x00000002);
+        if (sentenceBuilder_ == null) {
+          sentence_ = java.util.Collections.emptyList();
+        } else {
+          sentence_ = null;
+          sentenceBuilder_.clear();
+        }
+        bitField0_ = (bitField0_ & ~0x00000004);
+        if (tableBuilder_ == null) {
+          table_ = java.util.Collections.emptyList();
+        } else {
+          table_ = null;
+          tableBuilder_.clear();
+        }
+        bitField0_ = (bitField0_ & ~0x00000008);
         return this;
       }
 
@@ -83781,6 +86117,24 @@ public final class CoreNLPProtos {
           result.graph_ = graph_;
         } else {
           result.graph_ = graphBuilder_.build();
+        }
+        if (sentenceBuilder_ == null) {
+          if (((bitField0_ & 0x00000004) != 0)) {
+            sentence_ = java.util.Collections.unmodifiableList(sentence_);
+            bitField0_ = (bitField0_ & ~0x00000004);
+          }
+          result.sentence_ = sentence_;
+        } else {
+          result.sentence_ = sentenceBuilder_.build();
+        }
+        if (tableBuilder_ == null) {
+          if (((bitField0_ & 0x00000008) != 0)) {
+            table_ = java.util.Collections.unmodifiableList(table_);
+            bitField0_ = (bitField0_ & ~0x00000008);
+          }
+          result.table_ = table_;
+        } else {
+          result.table_ = tableBuilder_.build();
         }
       }
 
@@ -83884,6 +86238,58 @@ public final class CoreNLPProtos {
             }
           }
         }
+        if (sentenceBuilder_ == null) {
+          if (!other.sentence_.isEmpty()) {
+            if (sentence_.isEmpty()) {
+              sentence_ = other.sentence_;
+              bitField0_ = (bitField0_ & ~0x00000004);
+            } else {
+              ensureSentenceIsMutable();
+              sentence_.addAll(other.sentence_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.sentence_.isEmpty()) {
+            if (sentenceBuilder_.isEmpty()) {
+              sentenceBuilder_.dispose();
+              sentenceBuilder_ = null;
+              sentence_ = other.sentence_;
+              bitField0_ = (bitField0_ & ~0x00000004);
+              sentenceBuilder_ = 
+                com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
+                   getSentenceFieldBuilder() : null;
+            } else {
+              sentenceBuilder_.addAllMessages(other.sentence_);
+            }
+          }
+        }
+        if (tableBuilder_ == null) {
+          if (!other.table_.isEmpty()) {
+            if (table_.isEmpty()) {
+              table_ = other.table_;
+              bitField0_ = (bitField0_ & ~0x00000008);
+            } else {
+              ensureTableIsMutable();
+              table_.addAll(other.table_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.table_.isEmpty()) {
+            if (tableBuilder_.isEmpty()) {
+              tableBuilder_.dispose();
+              tableBuilder_ = null;
+              table_ = other.table_;
+              bitField0_ = (bitField0_ & ~0x00000008);
+              tableBuilder_ = 
+                com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
+                   getTableFieldBuilder() : null;
+            } else {
+              tableBuilder_.addAllMessages(other.table_);
+            }
+          }
+        }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
         return this;
@@ -83893,6 +86299,11 @@ public final class CoreNLPProtos {
       public final boolean isInitialized() {
         for (int i = 0; i < getGraphCount(); i++) {
           if (!getGraph(i).isInitialized()) {
+            return false;
+          }
+        }
+        for (int i = 0; i < getSentenceCount(); i++) {
+          if (!getSentence(i).isInitialized()) {
             return false;
           }
         }
@@ -83941,6 +86352,32 @@ public final class CoreNLPProtos {
                 }
                 break;
               } // case 18
+              case 26: {
+                edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies m =
+                    input.readMessage(
+                        edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.PARSER,
+                        extensionRegistry);
+                if (sentenceBuilder_ == null) {
+                  ensureSentenceIsMutable();
+                  sentence_.add(m);
+                } else {
+                  sentenceBuilder_.addMessage(m);
+                }
+                break;
+              } // case 26
+              case 34: {
+                edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table m =
+                    input.readMessage(
+                        edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.PARSER,
+                        extensionRegistry);
+                if (tableBuilder_ == null) {
+                  ensureTableIsMutable();
+                  table_.add(m);
+                } else {
+                  tableBuilder_.addMessage(m);
+                }
+                break;
+              } // case 34
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -84211,6 +86648,10 @@ public final class CoreNLPProtos {
           edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph, edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder> graphBuilder_;
 
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph> getGraphList() {
@@ -84221,6 +86662,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public int getGraphCount() {
@@ -84231,6 +86676,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph getGraph(int index) {
@@ -84241,6 +86690,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder setGraph(
@@ -84258,6 +86711,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder setGraph(
@@ -84272,6 +86729,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder addGraph(edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph value) {
@@ -84288,6 +86749,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder addGraph(
@@ -84305,6 +86770,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder addGraph(
@@ -84319,6 +86788,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder addGraph(
@@ -84333,6 +86806,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder addAllGraph(
@@ -84348,6 +86825,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder clearGraph() {
@@ -84361,6 +86842,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public Builder removeGraph(int index) {
@@ -84374,6 +86859,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.Builder getGraphBuilder(
@@ -84381,6 +86870,10 @@ public final class CoreNLPProtos {
         return getGraphFieldBuilder().getBuilder(index);
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder getGraphOrBuilder(
@@ -84391,6 +86884,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder> 
@@ -84402,6 +86899,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.Builder addGraphBuilder() {
@@ -84409,6 +86910,10 @@ public final class CoreNLPProtos {
             edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.getDefaultInstance());
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.Builder addGraphBuilder(
@@ -84417,6 +86922,10 @@ public final class CoreNLPProtos {
             index, edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.getDefaultInstance());
       }
       /**
+       * <pre>
+       * One basic graph per sentence, with its tokens in graph.token
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.DependencyGraph graph = 2;</code>
        */
       public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.Builder> 
@@ -84436,6 +86945,702 @@ public final class CoreNLPProtos {
           graph_ = null;
         }
         return graphBuilder_;
+      }
+
+      private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies> sentence_ =
+        java.util.Collections.emptyList();
+      private void ensureSentenceIsMutable() {
+        if (!((bitField0_ & 0x00000004) != 0)) {
+          sentence_ = new java.util.ArrayList<edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies>(sentence_);
+          bitField0_ |= 0x00000004;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder> sentenceBuilder_;
+
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies> getSentenceList() {
+        if (sentenceBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(sentence_);
+        } else {
+          return sentenceBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public int getSentenceCount() {
+        if (sentenceBuilder_ == null) {
+          return sentence_.size();
+        } else {
+          return sentenceBuilder_.getCount();
+        }
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies getSentence(int index) {
+        if (sentenceBuilder_ == null) {
+          return sentence_.get(index);
+        } else {
+          return sentenceBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder setSentence(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies value) {
+        if (sentenceBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureSentenceIsMutable();
+          sentence_.set(index, value);
+          onChanged();
+        } else {
+          sentenceBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder setSentence(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder builderForValue) {
+        if (sentenceBuilder_ == null) {
+          ensureSentenceIsMutable();
+          sentence_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          sentenceBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder addSentence(edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies value) {
+        if (sentenceBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureSentenceIsMutable();
+          sentence_.add(value);
+          onChanged();
+        } else {
+          sentenceBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder addSentence(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies value) {
+        if (sentenceBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureSentenceIsMutable();
+          sentence_.add(index, value);
+          onChanged();
+        } else {
+          sentenceBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder addSentence(
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder builderForValue) {
+        if (sentenceBuilder_ == null) {
+          ensureSentenceIsMutable();
+          sentence_.add(builderForValue.build());
+          onChanged();
+        } else {
+          sentenceBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder addSentence(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder builderForValue) {
+        if (sentenceBuilder_ == null) {
+          ensureSentenceIsMutable();
+          sentence_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          sentenceBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder addAllSentence(
+          java.lang.Iterable<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies> values) {
+        if (sentenceBuilder_ == null) {
+          ensureSentenceIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, sentence_);
+          onChanged();
+        } else {
+          sentenceBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder clearSentence() {
+        if (sentenceBuilder_ == null) {
+          sentence_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000004);
+          onChanged();
+        } else {
+          sentenceBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public Builder removeSentence(int index) {
+        if (sentenceBuilder_ == null) {
+          ensureSentenceIsMutable();
+          sentence_.remove(index);
+          onChanged();
+        } else {
+          sentenceBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder getSentenceBuilder(
+          int index) {
+        return getSentenceFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder getSentenceOrBuilder(
+          int index) {
+        if (sentenceBuilder_ == null) {
+          return sentence_.get(index);  } else {
+          return sentenceBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder> 
+           getSentenceOrBuilderList() {
+        if (sentenceBuilder_ != null) {
+          return sentenceBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(sentence_);
+        }
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder addSentenceBuilder() {
+        return getSentenceFieldBuilder().addBuilder(
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.getDefaultInstance());
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder addSentenceBuilder(
+          int index) {
+        return getSentenceFieldBuilder().addBuilder(
+            index, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.getDefaultInstance());
+      }
+      /**
+       * <pre>
+       * One sentence per entry, with its tokens, its basic graph, and
+       * optionally its enhanced graph.  This is the same message a
+       * SemgrexRequest uses, so a sentence built for one can be sent to
+       * the other
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder> 
+           getSentenceBuilderList() {
+        return getSentenceFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder> 
+          getSentenceFieldBuilder() {
+        if (sentenceBuilder_ == null) {
+          sentenceBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+              edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder>(
+                  sentence_,
+                  ((bitField0_ & 0x00000004) != 0),
+                  getParentForChildren(),
+                  isClean());
+          sentence_ = null;
+        }
+        return sentenceBuilder_;
+      }
+
+      private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table> table_ =
+        java.util.Collections.emptyList();
+      private void ensureTableIsMutable() {
+        if (!((bitField0_ & 0x00000008) != 0)) {
+          table_ = new java.util.ArrayList<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table>(table_);
+          bitField0_ |= 0x00000008;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder> tableBuilder_;
+
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table> getTableList() {
+        if (tableBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(table_);
+        } else {
+          return tableBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public int getTableCount() {
+        if (tableBuilder_ == null) {
+          return table_.size();
+        } else {
+          return tableBuilder_.getCount();
+        }
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table getTable(int index) {
+        if (tableBuilder_ == null) {
+          return table_.get(index);
+        } else {
+          return tableBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder setTable(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table value) {
+        if (tableBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureTableIsMutable();
+          table_.set(index, value);
+          onChanged();
+        } else {
+          tableBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder setTable(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder builderForValue) {
+        if (tableBuilder_ == null) {
+          ensureTableIsMutable();
+          table_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          tableBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder addTable(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table value) {
+        if (tableBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureTableIsMutable();
+          table_.add(value);
+          onChanged();
+        } else {
+          tableBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder addTable(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table value) {
+        if (tableBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureTableIsMutable();
+          table_.add(index, value);
+          onChanged();
+        } else {
+          tableBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder addTable(
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder builderForValue) {
+        if (tableBuilder_ == null) {
+          ensureTableIsMutable();
+          table_.add(builderForValue.build());
+          onChanged();
+        } else {
+          tableBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder addTable(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder builderForValue) {
+        if (tableBuilder_ == null) {
+          ensureTableIsMutable();
+          table_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          tableBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder addAllTable(
+          java.lang.Iterable<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table> values) {
+        if (tableBuilder_ == null) {
+          ensureTableIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, table_);
+          onChanged();
+        } else {
+          tableBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder clearTable() {
+        if (tableBuilder_ == null) {
+          table_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000008);
+          onChanged();
+        } else {
+          tableBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public Builder removeTable(int index) {
+        if (tableBuilder_ == null) {
+          ensureTableIsMutable();
+          table_.remove(index);
+          onChanged();
+        } else {
+          tableBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder getTableBuilder(
+          int index) {
+        return getTableFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder getTableOrBuilder(
+          int index) {
+        if (tableBuilder_ == null) {
+          return table_.get(index);  } else {
+          return tableBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder> 
+           getTableOrBuilderList() {
+        if (tableBuilder_ != null) {
+          return tableBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(table_);
+        }
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder addTableBuilder() {
+        return getTableFieldBuilder().addBuilder(
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.getDefaultInstance());
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder addTableBuilder(
+          int index) {
+        return getTableFieldBuilder().addBuilder(
+            index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.getDefaultInstance());
+      }
+      /**
+       * <pre>
+       * The tables which the remap operations of every Ssurgeon in the
+       * request can use, by name
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonRequest.Table table = 4;</code>
+       */
+      public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder> 
+           getTableBuilderList() {
+        return getTableFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder> 
+          getTableFieldBuilder() {
+        if (tableBuilder_ == null) {
+          tableBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+              edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.Table.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonRequest.TableOrBuilder>(
+                  table_,
+                  ((bitField0_ & 0x00000008) != 0),
+                  getParentForChildren(),
+                  isClean());
+          table_ = null;
+        }
+        return tableBuilder_;
       }
       @java.lang.Override
       public final Builder setUnknownFields(
@@ -84506,27 +87711,91 @@ public final class CoreNLPProtos {
       com.google.protobuf.MessageOrBuilder {
 
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> 
         getResultList();
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult getResult(int index);
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     int getResultCount();
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder> 
         getResultOrBuilderList();
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder getResultOrBuilder(
+        int index);
+
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> 
+        getSentenceResultList();
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult getSentenceResult(int index);
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    int getSentenceResultCount();
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder> 
+        getSentenceResultOrBuilderList();
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder getSentenceResultOrBuilder(
         int index);
   }
   /**
@@ -84543,6 +87812,7 @@ public final class CoreNLPProtos {
     }
     private SsurgeonResponse() {
       result_ = java.util.Collections.emptyList();
+      sentenceResult_ = java.util.Collections.emptyList();
     }
 
     @java.lang.Override
@@ -84570,16 +87840,28 @@ public final class CoreNLPProtos {
         com.google.protobuf.MessageOrBuilder {
 
       /**
+       * <pre>
+       * The edited graph, for a result of SsurgeonRequest.graph
+       * </pre>
+       *
        * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
        * @return Whether the graph field is set.
        */
       boolean hasGraph();
       /**
+       * <pre>
+       * The edited graph, for a result of SsurgeonRequest.graph
+       * </pre>
+       *
        * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
        * @return The graph.
        */
       edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph getGraph();
       /**
+       * <pre>
+       * The edited graph, for a result of SsurgeonRequest.graph
+       * </pre>
+       *
        * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
        */
       edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder getGraphOrBuilder();
@@ -84594,6 +87876,39 @@ public final class CoreNLPProtos {
        * @return The changed.
        */
       boolean getChanged();
+
+      /**
+       * <pre>
+       * The edited sentence, for a result of SsurgeonRequest.sentence:
+       * its tokens, including any empty nodes, its basic graph, its
+       * enhanced graph if the request had one, and its sentenceID
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       * @return Whether the sentence field is set.
+       */
+      boolean hasSentence();
+      /**
+       * <pre>
+       * The edited sentence, for a result of SsurgeonRequest.sentence:
+       * its tokens, including any empty nodes, its basic graph, its
+       * enhanced graph if the request had one, and its sentenceID
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       * @return The sentence.
+       */
+      edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies getSentence();
+      /**
+       * <pre>
+       * The edited sentence, for a result of SsurgeonRequest.sentence:
+       * its tokens, including any empty nodes, its basic graph, its
+       * enhanced graph if the request had one, and its sentenceID
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder getSentenceOrBuilder();
     }
     /**
      * Protobuf type {@code edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult}
@@ -84634,6 +87949,10 @@ public final class CoreNLPProtos {
       public static final int GRAPH_FIELD_NUMBER = 1;
       private edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph graph_;
       /**
+       * <pre>
+       * The edited graph, for a result of SsurgeonRequest.graph
+       * </pre>
+       *
        * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
        * @return Whether the graph field is set.
        */
@@ -84642,6 +87961,10 @@ public final class CoreNLPProtos {
         return ((bitField0_ & 0x00000001) != 0);
       }
       /**
+       * <pre>
+       * The edited graph, for a result of SsurgeonRequest.graph
+       * </pre>
+       *
        * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
        * @return The graph.
        */
@@ -84650,6 +87973,10 @@ public final class CoreNLPProtos {
         return graph_ == null ? edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.getDefaultInstance() : graph_;
       }
       /**
+       * <pre>
+       * The edited graph, for a result of SsurgeonRequest.graph
+       * </pre>
+       *
        * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
        */
       @java.lang.Override
@@ -84676,6 +88003,50 @@ public final class CoreNLPProtos {
         return changed_;
       }
 
+      public static final int SENTENCE_FIELD_NUMBER = 3;
+      private edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies sentence_;
+      /**
+       * <pre>
+       * The edited sentence, for a result of SsurgeonRequest.sentence:
+       * its tokens, including any empty nodes, its basic graph, its
+       * enhanced graph if the request had one, and its sentenceID
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       * @return Whether the sentence field is set.
+       */
+      @java.lang.Override
+      public boolean hasSentence() {
+        return ((bitField0_ & 0x00000004) != 0);
+      }
+      /**
+       * <pre>
+       * The edited sentence, for a result of SsurgeonRequest.sentence:
+       * its tokens, including any empty nodes, its basic graph, its
+       * enhanced graph if the request had one, and its sentenceID
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       * @return The sentence.
+       */
+      @java.lang.Override
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies getSentence() {
+        return sentence_ == null ? edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.getDefaultInstance() : sentence_;
+      }
+      /**
+       * <pre>
+       * The edited sentence, for a result of SsurgeonRequest.sentence:
+       * its tokens, including any empty nodes, its basic graph, its
+       * enhanced graph if the request had one, and its sentenceID
+       * </pre>
+       *
+       * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+       */
+      @java.lang.Override
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder getSentenceOrBuilder() {
+        return sentence_ == null ? edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.getDefaultInstance() : sentence_;
+      }
+
       private byte memoizedIsInitialized = -1;
       @java.lang.Override
       public final boolean isInitialized() {
@@ -84685,6 +88056,12 @@ public final class CoreNLPProtos {
 
         if (hasGraph()) {
           if (!getGraph().isInitialized()) {
+            memoizedIsInitialized = 0;
+            return false;
+          }
+        }
+        if (hasSentence()) {
+          if (!getSentence().isInitialized()) {
             memoizedIsInitialized = 0;
             return false;
           }
@@ -84702,6 +88079,9 @@ public final class CoreNLPProtos {
         if (((bitField0_ & 0x00000002) != 0)) {
           output.writeBool(2, changed_);
         }
+        if (((bitField0_ & 0x00000004) != 0)) {
+          output.writeMessage(3, getSentence());
+        }
         getUnknownFields().writeTo(output);
       }
 
@@ -84718,6 +88098,10 @@ public final class CoreNLPProtos {
         if (((bitField0_ & 0x00000002) != 0)) {
           size += com.google.protobuf.CodedOutputStream
             .computeBoolSize(2, changed_);
+        }
+        if (((bitField0_ & 0x00000004) != 0)) {
+          size += com.google.protobuf.CodedOutputStream
+            .computeMessageSize(3, getSentence());
         }
         size += getUnknownFields().getSerializedSize();
         memoizedSize = size;
@@ -84744,6 +88128,11 @@ public final class CoreNLPProtos {
           if (getChanged()
               != other.getChanged()) return false;
         }
+        if (hasSentence() != other.hasSentence()) return false;
+        if (hasSentence()) {
+          if (!getSentence()
+              .equals(other.getSentence())) return false;
+        }
         if (!getUnknownFields().equals(other.getUnknownFields())) return false;
         return true;
       }
@@ -84763,6 +88152,10 @@ public final class CoreNLPProtos {
           hash = (37 * hash) + CHANGED_FIELD_NUMBER;
           hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
               getChanged());
+        }
+        if (hasSentence()) {
+          hash = (37 * hash) + SENTENCE_FIELD_NUMBER;
+          hash = (53 * hash) + getSentence().hashCode();
         }
         hash = (29 * hash) + getUnknownFields().hashCode();
         memoizedHashCode = hash;
@@ -84895,6 +88288,7 @@ public final class CoreNLPProtos {
           if (com.google.protobuf.GeneratedMessageV3
                   .alwaysUseFieldBuilders) {
             getGraphFieldBuilder();
+            getSentenceFieldBuilder();
           }
         }
         @java.lang.Override
@@ -84907,6 +88301,11 @@ public final class CoreNLPProtos {
             graphBuilder_ = null;
           }
           changed_ = false;
+          sentence_ = null;
+          if (sentenceBuilder_ != null) {
+            sentenceBuilder_.dispose();
+            sentenceBuilder_ = null;
+          }
           return this;
         }
 
@@ -84950,6 +88349,12 @@ public final class CoreNLPProtos {
           if (((from_bitField0_ & 0x00000002) != 0)) {
             result.changed_ = changed_;
             to_bitField0_ |= 0x00000002;
+          }
+          if (((from_bitField0_ & 0x00000004) != 0)) {
+            result.sentence_ = sentenceBuilder_ == null
+                ? sentence_
+                : sentenceBuilder_.build();
+            to_bitField0_ |= 0x00000004;
           }
           result.bitField0_ |= to_bitField0_;
         }
@@ -85004,6 +88409,9 @@ public final class CoreNLPProtos {
           if (other.hasChanged()) {
             setChanged(other.getChanged());
           }
+          if (other.hasSentence()) {
+            mergeSentence(other.getSentence());
+          }
           this.mergeUnknownFields(other.getUnknownFields());
           onChanged();
           return this;
@@ -85013,6 +88421,11 @@ public final class CoreNLPProtos {
         public final boolean isInitialized() {
           if (hasGraph()) {
             if (!getGraph().isInitialized()) {
+              return false;
+            }
+          }
+          if (hasSentence()) {
+            if (!getSentence().isInitialized()) {
               return false;
             }
           }
@@ -85047,6 +88460,13 @@ public final class CoreNLPProtos {
                   bitField0_ |= 0x00000002;
                   break;
                 } // case 16
+                case 26: {
+                  input.readMessage(
+                      getSentenceFieldBuilder().getBuilder(),
+                      extensionRegistry);
+                  bitField0_ |= 0x00000004;
+                  break;
+                } // case 26
                 default: {
                   if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                     done = true; // was an endgroup tag
@@ -85068,6 +88488,10 @@ public final class CoreNLPProtos {
         private com.google.protobuf.SingleFieldBuilderV3<
             edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph, edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder> graphBuilder_;
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          * @return Whether the graph field is set.
          */
@@ -85075,6 +88499,10 @@ public final class CoreNLPProtos {
           return ((bitField0_ & 0x00000001) != 0);
         }
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          * @return The graph.
          */
@@ -85086,6 +88514,10 @@ public final class CoreNLPProtos {
           }
         }
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          */
         public Builder setGraph(edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph value) {
@@ -85102,6 +88534,10 @@ public final class CoreNLPProtos {
           return this;
         }
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          */
         public Builder setGraph(
@@ -85116,6 +88552,10 @@ public final class CoreNLPProtos {
           return this;
         }
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          */
         public Builder mergeGraph(edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph value) {
@@ -85137,6 +88577,10 @@ public final class CoreNLPProtos {
           return this;
         }
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          */
         public Builder clearGraph() {
@@ -85150,6 +88594,10 @@ public final class CoreNLPProtos {
           return this;
         }
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          */
         public edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraph.Builder getGraphBuilder() {
@@ -85158,6 +88606,10 @@ public final class CoreNLPProtos {
           return getGraphFieldBuilder().getBuilder();
         }
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          */
         public edu.stanford.nlp.pipeline.CoreNLPProtos.DependencyGraphOrBuilder getGraphOrBuilder() {
@@ -85169,6 +88621,10 @@ public final class CoreNLPProtos {
           }
         }
         /**
+         * <pre>
+         * The edited graph, for a result of SsurgeonRequest.graph
+         * </pre>
+         *
          * <code>optional .edu.stanford.nlp.pipeline.DependencyGraph graph = 1;</code>
          */
         private com.google.protobuf.SingleFieldBuilderV3<
@@ -85223,6 +88679,181 @@ public final class CoreNLPProtos {
           changed_ = false;
           onChanged();
           return this;
+        }
+
+        private edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies sentence_;
+        private com.google.protobuf.SingleFieldBuilderV3<
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder> sentenceBuilder_;
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         * @return Whether the sentence field is set.
+         */
+        public boolean hasSentence() {
+          return ((bitField0_ & 0x00000004) != 0);
+        }
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         * @return The sentence.
+         */
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies getSentence() {
+          if (sentenceBuilder_ == null) {
+            return sentence_ == null ? edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.getDefaultInstance() : sentence_;
+          } else {
+            return sentenceBuilder_.getMessage();
+          }
+        }
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         */
+        public Builder setSentence(edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies value) {
+          if (sentenceBuilder_ == null) {
+            if (value == null) {
+              throw new NullPointerException();
+            }
+            sentence_ = value;
+          } else {
+            sentenceBuilder_.setMessage(value);
+          }
+          bitField0_ |= 0x00000004;
+          onChanged();
+          return this;
+        }
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         */
+        public Builder setSentence(
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder builderForValue) {
+          if (sentenceBuilder_ == null) {
+            sentence_ = builderForValue.build();
+          } else {
+            sentenceBuilder_.setMessage(builderForValue.build());
+          }
+          bitField0_ |= 0x00000004;
+          onChanged();
+          return this;
+        }
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         */
+        public Builder mergeSentence(edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies value) {
+          if (sentenceBuilder_ == null) {
+            if (((bitField0_ & 0x00000004) != 0) &&
+              sentence_ != null &&
+              sentence_ != edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.getDefaultInstance()) {
+              getSentenceBuilder().mergeFrom(value);
+            } else {
+              sentence_ = value;
+            }
+          } else {
+            sentenceBuilder_.mergeFrom(value);
+          }
+          if (sentence_ != null) {
+            bitField0_ |= 0x00000004;
+            onChanged();
+          }
+          return this;
+        }
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         */
+        public Builder clearSentence() {
+          bitField0_ = (bitField0_ & ~0x00000004);
+          sentence_ = null;
+          if (sentenceBuilder_ != null) {
+            sentenceBuilder_.dispose();
+            sentenceBuilder_ = null;
+          }
+          onChanged();
+          return this;
+        }
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         */
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder getSentenceBuilder() {
+          bitField0_ |= 0x00000004;
+          onChanged();
+          return getSentenceFieldBuilder().getBuilder();
+        }
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         */
+        public edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder getSentenceOrBuilder() {
+          if (sentenceBuilder_ != null) {
+            return sentenceBuilder_.getMessageOrBuilder();
+          } else {
+            return sentence_ == null ?
+                edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.getDefaultInstance() : sentence_;
+          }
+        }
+        /**
+         * <pre>
+         * The edited sentence, for a result of SsurgeonRequest.sentence:
+         * its tokens, including any empty nodes, its basic graph, its
+         * enhanced graph if the request had one, and its sentenceID
+         * </pre>
+         *
+         * <code>optional .edu.stanford.nlp.pipeline.SemgrexRequest.Dependencies sentence = 3;</code>
+         */
+        private com.google.protobuf.SingleFieldBuilderV3<
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder> 
+            getSentenceFieldBuilder() {
+          if (sentenceBuilder_ == null) {
+            sentenceBuilder_ = new com.google.protobuf.SingleFieldBuilderV3<
+                edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.Dependencies.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SemgrexRequest.DependenciesOrBuilder>(
+                    getSentence(),
+                    getParentForChildren(),
+                    isClean());
+            sentence_ = null;
+          }
+          return sentenceBuilder_;
         }
         @java.lang.Override
         public final Builder setUnknownFields(
@@ -85292,6 +88923,10 @@ public final class CoreNLPProtos {
     @SuppressWarnings("serial")
     private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> result_;
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     @java.lang.Override
@@ -85299,6 +88934,10 @@ public final class CoreNLPProtos {
       return result_;
     }
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     @java.lang.Override
@@ -85307,6 +88946,10 @@ public final class CoreNLPProtos {
       return result_;
     }
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     @java.lang.Override
@@ -85314,6 +88957,10 @@ public final class CoreNLPProtos {
       return result_.size();
     }
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     @java.lang.Override
@@ -85321,12 +88968,77 @@ public final class CoreNLPProtos {
       return result_.get(index);
     }
     /**
+     * <pre>
+     * One result per SsurgeonRequest.graph, in the same order
+     * </pre>
+     *
      * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
      */
     @java.lang.Override
     public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder getResultOrBuilder(
         int index) {
       return result_.get(index);
+    }
+
+    public static final int SENTENCERESULT_FIELD_NUMBER = 2;
+    @SuppressWarnings("serial")
+    private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> sentenceResult_;
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    @java.lang.Override
+    public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> getSentenceResultList() {
+      return sentenceResult_;
+    }
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    @java.lang.Override
+    public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder> 
+        getSentenceResultOrBuilderList() {
+      return sentenceResult_;
+    }
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    @java.lang.Override
+    public int getSentenceResultCount() {
+      return sentenceResult_.size();
+    }
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    @java.lang.Override
+    public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult getSentenceResult(int index) {
+      return sentenceResult_.get(index);
+    }
+    /**
+     * <pre>
+     * One result per SsurgeonRequest.sentence, in the same order
+     * </pre>
+     *
+     * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+     */
+    @java.lang.Override
+    public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder getSentenceResultOrBuilder(
+        int index) {
+      return sentenceResult_.get(index);
     }
 
     private byte memoizedIsInitialized = -1;
@@ -85342,6 +89054,12 @@ public final class CoreNLPProtos {
           return false;
         }
       }
+      for (int i = 0; i < getSentenceResultCount(); i++) {
+        if (!getSentenceResult(i).isInitialized()) {
+          memoizedIsInitialized = 0;
+          return false;
+        }
+      }
       memoizedIsInitialized = 1;
       return true;
     }
@@ -85351,6 +89069,9 @@ public final class CoreNLPProtos {
                         throws java.io.IOException {
       for (int i = 0; i < result_.size(); i++) {
         output.writeMessage(1, result_.get(i));
+      }
+      for (int i = 0; i < sentenceResult_.size(); i++) {
+        output.writeMessage(2, sentenceResult_.get(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -85364,6 +89085,10 @@ public final class CoreNLPProtos {
       for (int i = 0; i < result_.size(); i++) {
         size += com.google.protobuf.CodedOutputStream
           .computeMessageSize(1, result_.get(i));
+      }
+      for (int i = 0; i < sentenceResult_.size(); i++) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(2, sentenceResult_.get(i));
       }
       size += getUnknownFields().getSerializedSize();
       memoizedSize = size;
@@ -85382,6 +89107,8 @@ public final class CoreNLPProtos {
 
       if (!getResultList()
           .equals(other.getResultList())) return false;
+      if (!getSentenceResultList()
+          .equals(other.getSentenceResultList())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -85396,6 +89123,10 @@ public final class CoreNLPProtos {
       if (getResultCount() > 0) {
         hash = (37 * hash) + RESULT_FIELD_NUMBER;
         hash = (53 * hash) + getResultList().hashCode();
+      }
+      if (getSentenceResultCount() > 0) {
+        hash = (37 * hash) + SENTENCERESULT_FIELD_NUMBER;
+        hash = (53 * hash) + getSentenceResultList().hashCode();
       }
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
@@ -85535,6 +89266,13 @@ public final class CoreNLPProtos {
           resultBuilder_.clear();
         }
         bitField0_ = (bitField0_ & ~0x00000001);
+        if (sentenceResultBuilder_ == null) {
+          sentenceResult_ = java.util.Collections.emptyList();
+        } else {
+          sentenceResult_ = null;
+          sentenceResultBuilder_.clear();
+        }
+        bitField0_ = (bitField0_ & ~0x00000002);
         return this;
       }
 
@@ -85576,6 +89314,15 @@ public final class CoreNLPProtos {
           result.result_ = result_;
         } else {
           result.result_ = resultBuilder_.build();
+        }
+        if (sentenceResultBuilder_ == null) {
+          if (((bitField0_ & 0x00000002) != 0)) {
+            sentenceResult_ = java.util.Collections.unmodifiableList(sentenceResult_);
+            bitField0_ = (bitField0_ & ~0x00000002);
+          }
+          result.sentenceResult_ = sentenceResult_;
+        } else {
+          result.sentenceResult_ = sentenceResultBuilder_.build();
         }
       }
 
@@ -85653,6 +89400,32 @@ public final class CoreNLPProtos {
             }
           }
         }
+        if (sentenceResultBuilder_ == null) {
+          if (!other.sentenceResult_.isEmpty()) {
+            if (sentenceResult_.isEmpty()) {
+              sentenceResult_ = other.sentenceResult_;
+              bitField0_ = (bitField0_ & ~0x00000002);
+            } else {
+              ensureSentenceResultIsMutable();
+              sentenceResult_.addAll(other.sentenceResult_);
+            }
+            onChanged();
+          }
+        } else {
+          if (!other.sentenceResult_.isEmpty()) {
+            if (sentenceResultBuilder_.isEmpty()) {
+              sentenceResultBuilder_.dispose();
+              sentenceResultBuilder_ = null;
+              sentenceResult_ = other.sentenceResult_;
+              bitField0_ = (bitField0_ & ~0x00000002);
+              sentenceResultBuilder_ = 
+                com.google.protobuf.GeneratedMessageV3.alwaysUseFieldBuilders ?
+                   getSentenceResultFieldBuilder() : null;
+            } else {
+              sentenceResultBuilder_.addAllMessages(other.sentenceResult_);
+            }
+          }
+        }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
         return this;
@@ -85662,6 +89435,11 @@ public final class CoreNLPProtos {
       public final boolean isInitialized() {
         for (int i = 0; i < getResultCount(); i++) {
           if (!getResult(i).isInitialized()) {
+            return false;
+          }
+        }
+        for (int i = 0; i < getSentenceResultCount(); i++) {
+          if (!getSentenceResult(i).isInitialized()) {
             return false;
           }
         }
@@ -85697,6 +89475,19 @@ public final class CoreNLPProtos {
                 }
                 break;
               } // case 10
+              case 18: {
+                edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult m =
+                    input.readMessage(
+                        edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.PARSER,
+                        extensionRegistry);
+                if (sentenceResultBuilder_ == null) {
+                  ensureSentenceResultIsMutable();
+                  sentenceResult_.add(m);
+                } else {
+                  sentenceResultBuilder_.addMessage(m);
+                }
+                break;
+              } // case 18
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -85727,6 +89518,10 @@ public final class CoreNLPProtos {
           edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder> resultBuilder_;
 
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> getResultList() {
@@ -85737,6 +89532,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public int getResultCount() {
@@ -85747,6 +89546,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult getResult(int index) {
@@ -85757,6 +89560,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder setResult(
@@ -85774,6 +89581,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder setResult(
@@ -85788,6 +89599,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder addResult(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult value) {
@@ -85804,6 +89619,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder addResult(
@@ -85821,6 +89640,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder addResult(
@@ -85835,6 +89658,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder addResult(
@@ -85849,6 +89676,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder addAllResult(
@@ -85864,6 +89695,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder clearResult() {
@@ -85877,6 +89712,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public Builder removeResult(int index) {
@@ -85890,6 +89729,10 @@ public final class CoreNLPProtos {
         return this;
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder getResultBuilder(
@@ -85897,6 +89740,10 @@ public final class CoreNLPProtos {
         return getResultFieldBuilder().getBuilder(index);
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder getResultOrBuilder(
@@ -85907,6 +89754,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder> 
@@ -85918,6 +89769,10 @@ public final class CoreNLPProtos {
         }
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder addResultBuilder() {
@@ -85925,6 +89780,10 @@ public final class CoreNLPProtos {
             edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.getDefaultInstance());
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder addResultBuilder(
@@ -85933,6 +89792,10 @@ public final class CoreNLPProtos {
             index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.getDefaultInstance());
       }
       /**
+       * <pre>
+       * One result per SsurgeonRequest.graph, in the same order
+       * </pre>
+       *
        * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult result = 1;</code>
        */
       public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder> 
@@ -85952,6 +89815,318 @@ public final class CoreNLPProtos {
           result_ = null;
         }
         return resultBuilder_;
+      }
+
+      private java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> sentenceResult_ =
+        java.util.Collections.emptyList();
+      private void ensureSentenceResultIsMutable() {
+        if (!((bitField0_ & 0x00000002) != 0)) {
+          sentenceResult_ = new java.util.ArrayList<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult>(sentenceResult_);
+          bitField0_ |= 0x00000002;
+         }
+      }
+
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder> sentenceResultBuilder_;
+
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> getSentenceResultList() {
+        if (sentenceResultBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(sentenceResult_);
+        } else {
+          return sentenceResultBuilder_.getMessageList();
+        }
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public int getSentenceResultCount() {
+        if (sentenceResultBuilder_ == null) {
+          return sentenceResult_.size();
+        } else {
+          return sentenceResultBuilder_.getCount();
+        }
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult getSentenceResult(int index) {
+        if (sentenceResultBuilder_ == null) {
+          return sentenceResult_.get(index);
+        } else {
+          return sentenceResultBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder setSentenceResult(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult value) {
+        if (sentenceResultBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureSentenceResultIsMutable();
+          sentenceResult_.set(index, value);
+          onChanged();
+        } else {
+          sentenceResultBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder setSentenceResult(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder builderForValue) {
+        if (sentenceResultBuilder_ == null) {
+          ensureSentenceResultIsMutable();
+          sentenceResult_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          sentenceResultBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder addSentenceResult(edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult value) {
+        if (sentenceResultBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureSentenceResultIsMutable();
+          sentenceResult_.add(value);
+          onChanged();
+        } else {
+          sentenceResultBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder addSentenceResult(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult value) {
+        if (sentenceResultBuilder_ == null) {
+          if (value == null) {
+            throw new NullPointerException();
+          }
+          ensureSentenceResultIsMutable();
+          sentenceResult_.add(index, value);
+          onChanged();
+        } else {
+          sentenceResultBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder addSentenceResult(
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder builderForValue) {
+        if (sentenceResultBuilder_ == null) {
+          ensureSentenceResultIsMutable();
+          sentenceResult_.add(builderForValue.build());
+          onChanged();
+        } else {
+          sentenceResultBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder addSentenceResult(
+          int index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder builderForValue) {
+        if (sentenceResultBuilder_ == null) {
+          ensureSentenceResultIsMutable();
+          sentenceResult_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          sentenceResultBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder addAllSentenceResult(
+          java.lang.Iterable<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult> values) {
+        if (sentenceResultBuilder_ == null) {
+          ensureSentenceResultIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, sentenceResult_);
+          onChanged();
+        } else {
+          sentenceResultBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder clearSentenceResult() {
+        if (sentenceResultBuilder_ == null) {
+          sentenceResult_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000002);
+          onChanged();
+        } else {
+          sentenceResultBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public Builder removeSentenceResult(int index) {
+        if (sentenceResultBuilder_ == null) {
+          ensureSentenceResultIsMutable();
+          sentenceResult_.remove(index);
+          onChanged();
+        } else {
+          sentenceResultBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder getSentenceResultBuilder(
+          int index) {
+        return getSentenceResultFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder getSentenceResultOrBuilder(
+          int index) {
+        if (sentenceResultBuilder_ == null) {
+          return sentenceResult_.get(index);  } else {
+          return sentenceResultBuilder_.getMessageOrBuilder(index);
+        }
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public java.util.List<? extends edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder> 
+           getSentenceResultOrBuilderList() {
+        if (sentenceResultBuilder_ != null) {
+          return sentenceResultBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(sentenceResult_);
+        }
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder addSentenceResultBuilder() {
+        return getSentenceResultFieldBuilder().addBuilder(
+            edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.getDefaultInstance());
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder addSentenceResultBuilder(
+          int index) {
+        return getSentenceResultFieldBuilder().addBuilder(
+            index, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.getDefaultInstance());
+      }
+      /**
+       * <pre>
+       * One result per SsurgeonRequest.sentence, in the same order
+       * </pre>
+       *
+       * <code>repeated .edu.stanford.nlp.pipeline.SsurgeonResponse.SsurgeonResult sentenceResult = 2;</code>
+       */
+      public java.util.List<edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder> 
+           getSentenceResultBuilderList() {
+        return getSentenceResultFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilderV3<
+          edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder> 
+          getSentenceResultFieldBuilder() {
+        if (sentenceResultBuilder_ == null) {
+          sentenceResultBuilder_ = new com.google.protobuf.RepeatedFieldBuilderV3<
+              edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResult.Builder, edu.stanford.nlp.pipeline.CoreNLPProtos.SsurgeonResponse.SsurgeonResultOrBuilder>(
+                  sentenceResult_,
+                  ((bitField0_ & 0x00000002) != 0),
+                  getParentForChildren(),
+                  isClean());
+          sentenceResult_ = null;
+        }
+        return sentenceResultBuilder_;
       }
       @java.lang.Override
       public final Builder setUnknownFields(
@@ -104684,6 +108859,16 @@ public final class CoreNLPProtos {
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
       internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Ssurgeon_fieldAccessorTable;
   private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_descriptor;
+  private static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_descriptor;
+  private static final 
+    com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
+      internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_fieldAccessorTable;
+  private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_edu_stanford_nlp_pipeline_SsurgeonResponse_descriptor;
   private static final 
     com.google.protobuf.GeneratedMessageV3.FieldAccessorTable
@@ -104877,7 +109062,7 @@ public final class CoreNLPProtos {
       "ex\030B \001(\r\022\026\n\016paragraphIndex\030C \001(\r\022=\n\020enha" +
       "ncedSentence\030F \001(\0132#.edu.stanford.nlp.pi" +
       "peline.Sentence\022\017\n\007speaker\030G \001(\t\022\023\n\013spea" +
-      "kerType\030H \001(\t*\005\010d\020\200\002\"\366\014\n\005Token\022\014\n\004word\030\001" +
+      "kerType\030H \001(\t*\005\010d\020\200\002\"\267\r\n\005Token\022\014\n\004word\030\001" +
       " \001(\t\022\013\n\003pos\030\002 \001(\t\022\r\n\005value\030\003 \001(\t\022\020\n\010cate" +
       "gory\030\004 \001(\t\022\016\n\006before\030\005 \001(\t\022\r\n\005after\030\006 \001(" +
       "\t\022\024\n\014originalText\030\007 \001(\t\022\013\n\003ner\030\010 \001(\t\022\021\n\t" +
@@ -104913,261 +109098,273 @@ public final class CoreNLPProtos {
       "ndLabel\030; \001(\t\022\016\n\006parent\030= \001(\t\022\031\n\021corefMe" +
       "ntionIndex\030@ \003(\r\022\032\n\022entityMentionIndex\030A" +
       " \001(\r\022\r\n\005isMWT\030C \001(\010\022\022\n\nisFirstMWT\030D \001(\010\022" +
-      "\017\n\007mwtText\030E \001(\t\022\017\n\007mwtMisc\030N \001(\t\022\024\n\014num" +
-      "ericValue\030F \001(\004\022\023\n\013numericType\030G \001(\t\022\035\n\025" +
-      "numericCompositeValue\030H \001(\004\022\034\n\024numericCo" +
-      "mpositeType\030I \001(\t\022\034\n\024codepointOffsetBegi" +
-      "n\030J \001(\r\022\032\n\022codepointOffsetEnd\030K \001(\r\022\r\n\005i" +
-      "ndex\030O \001(\r\022\022\n\nemptyIndex\030P \001(\r*\005\010d\020\200\002\"\344\003" +
-      "\n\005Quote\022\014\n\004text\030\001 \001(\t\022\r\n\005begin\030\002 \001(\r\022\013\n\003" +
-      "end\030\003 \001(\r\022\025\n\rsentenceBegin\030\005 \001(\r\022\023\n\013sent" +
-      "enceEnd\030\006 \001(\r\022\022\n\ntokenBegin\030\007 \001(\r\022\020\n\010tok" +
-      "enEnd\030\010 \001(\r\022\r\n\005docid\030\t \001(\t\022\r\n\005index\030\n \001(" +
-      "\r\022\016\n\006author\030\013 \001(\t\022\017\n\007mention\030\014 \001(\t\022\024\n\014me" +
-      "ntionBegin\030\r \001(\r\022\022\n\nmentionEnd\030\016 \001(\r\022\023\n\013" +
-      "mentionType\030\017 \001(\t\022\024\n\014mentionSieve\030\020 \001(\t\022" +
-      "\017\n\007speaker\030\021 \001(\t\022\024\n\014speakerSieve\030\022 \001(\t\022\030" +
-      "\n\020canonicalMention\030\023 \001(\t\022\035\n\025canonicalMen" +
-      "tionBegin\030\024 \001(\r\022\033\n\023canonicalMentionEnd\030\025" +
-      " \001(\r\022N\n\032attributionDependencyGraph\030\026 \001(\013" +
-      "2*.edu.stanford.nlp.pipeline.DependencyG" +
-      "raph\"\307\001\n\tParseTree\0223\n\005child\030\001 \003(\0132$.edu." +
-      "stanford.nlp.pipeline.ParseTree\022\r\n\005value" +
-      "\030\002 \001(\t\022\027\n\017yieldBeginIndex\030\003 \001(\r\022\025\n\ryield" +
-      "EndIndex\030\004 \001(\r\022\r\n\005score\030\005 \001(\001\0227\n\tsentime" +
-      "nt\030\006 \001(\0162$.edu.stanford.nlp.pipeline.Sen" +
-      "timent\"\233\004\n\017DependencyGraph\022=\n\004node\030\001 \003(\013" +
-      "2/.edu.stanford.nlp.pipeline.DependencyG" +
-      "raph.Node\022=\n\004edge\030\002 \003(\0132/.edu.stanford.n" +
-      "lp.pipeline.DependencyGraph.Edge\022\020\n\004root" +
-      "\030\003 \003(\rB\002\020\001\022/\n\005token\030\004 \003(\0132 .edu.stanford" +
-      ".nlp.pipeline.Token\022\024\n\010rootNode\030\005 \003(\rB\002\020" +
-      "\001\032X\n\004Node\022\025\n\rsentenceIndex\030\001 \002(\r\022\r\n\005inde" +
-      "x\030\002 \002(\r\022\026\n\016copyAnnotation\030\003 \001(\r\022\022\n\nempty" +
-      "Index\030\004 \001(\r\032\326\001\n\004Edge\022\016\n\006source\030\001 \002(\r\022\016\n\006" +
-      "target\030\002 \002(\r\022\013\n\003dep\030\003 \001(\t\022\017\n\007isExtra\030\004 \001" +
-      "(\010\022\022\n\nsourceCopy\030\005 \001(\r\022\022\n\ntargetCopy\030\006 \001" +
-      "(\r\022\023\n\013sourceEmpty\030\010 \001(\r\022\023\n\013targetEmpty\030\t" +
-      " \001(\r\022>\n\010language\030\007 \001(\0162#.edu.stanford.nl" +
-      "p.pipeline.Language:\007Unknown\"\306\002\n\nCorefCh" +
-      "ain\022\017\n\007chainID\030\001 \002(\005\022C\n\007mention\030\002 \003(\01322." +
-      "edu.stanford.nlp.pipeline.CorefChain.Cor" +
-      "efMention\022\026\n\016representative\030\003 \002(\r\032\311\001\n\014Co" +
-      "refMention\022\021\n\tmentionID\030\001 \001(\005\022\023\n\013mention" +
-      "Type\030\002 \001(\t\022\016\n\006number\030\003 \001(\t\022\016\n\006gender\030\004 \001" +
-      "(\t\022\017\n\007animacy\030\005 \001(\t\022\022\n\nbeginIndex\030\006 \001(\r\022" +
-      "\020\n\010endIndex\030\007 \001(\r\022\021\n\theadIndex\030\t \001(\r\022\025\n\r" +
-      "sentenceIndex\030\n \001(\r\022\020\n\010position\030\013 \001(\r\"\357\010" +
-      "\n\007Mention\022\021\n\tmentionID\030\001 \001(\005\022\023\n\013mentionT" +
-      "ype\030\002 \001(\t\022\016\n\006number\030\003 \001(\t\022\016\n\006gender\030\004 \001(" +
-      "\t\022\017\n\007animacy\030\005 \001(\t\022\016\n\006person\030\006 \001(\t\022\022\n\nst" +
-      "artIndex\030\007 \001(\r\022\020\n\010endIndex\030\t \001(\r\022\021\n\thead" +
-      "Index\030\n \001(\005\022\022\n\nheadString\030\013 \001(\t\022\021\n\tnerSt" +
-      "ring\030\014 \001(\t\022\023\n\013originalRef\030\r \001(\005\022\032\n\022goldC" +
-      "orefClusterID\030\016 \001(\005\022\026\n\016corefClusterID\030\017 " +
-      "\001(\005\022\022\n\nmentionNum\030\020 \001(\005\022\017\n\007sentNum\030\021 \001(\005" +
-      "\022\r\n\005utter\030\022 \001(\005\022\021\n\tparagraph\030\023 \001(\005\022\021\n\tis" +
-      "Subject\030\024 \001(\010\022\026\n\016isDirectObject\030\025 \001(\010\022\030\n" +
-      "\020isIndirectObject\030\026 \001(\010\022\033\n\023isPreposition" +
-      "Object\030\027 \001(\010\022\017\n\007hasTwin\030\030 \001(\010\022\017\n\007generic" +
-      "\030\031 \001(\010\022\023\n\013isSingleton\030\032 \001(\010\022\032\n\022hasBasicD" +
-      "ependency\030\033 \001(\010\022\035\n\025hasEnhancedDependency" +
-      "\030\034 \001(\010\022\033\n\023hasContextParseTree\030\035 \001(\010\022?\n\017h" +
-      "eadIndexedWord\030\036 \001(\0132&.edu.stanford.nlp." +
-      "pipeline.IndexedWord\022=\n\rdependingVerb\030\037 " +
-      "\001(\0132&.edu.stanford.nlp.pipeline.IndexedW" +
-      "ord\0228\n\010headWord\030  \001(\0132&.edu.stanford.nlp" +
-      ".pipeline.IndexedWord\022;\n\013speakerInfo\030! \001" +
-      "(\0132&.edu.stanford.nlp.pipeline.SpeakerIn" +
-      "fo\022=\n\rsentenceWords\0302 \003(\0132&.edu.stanford" +
-      ".nlp.pipeline.IndexedWord\022<\n\014originalSpa" +
-      "n\0303 \003(\0132&.edu.stanford.nlp.pipeline.Inde" +
-      "xedWord\022\022\n\ndependents\0304 \003(\t\022\031\n\021preproces" +
-      "sedTerms\0305 \003(\t\022\023\n\013appositions\0306 \003(\005\022\034\n\024p" +
-      "redicateNominatives\0307 \003(\005\022\030\n\020relativePro" +
-      "nouns\0308 \003(\005\022\023\n\013listMembers\0309 \003(\005\022\025\n\rbelo" +
-      "ngToLists\030: \003(\005\"X\n\013IndexedWord\022\023\n\013senten" +
-      "ceNum\030\001 \001(\005\022\022\n\ntokenIndex\030\002 \001(\005\022\r\n\005docID" +
-      "\030\003 \001(\005\022\021\n\tcopyCount\030\004 \001(\r\"4\n\013SpeakerInfo" +
-      "\022\023\n\013speakerName\030\001 \001(\t\022\020\n\010mentions\030\002 \003(\005\"" +
-      "\"\n\004Span\022\r\n\005begin\030\001 \002(\r\022\013\n\003end\030\002 \002(\r\"w\n\005T" +
-      "imex\022\r\n\005value\030\001 \001(\t\022\020\n\010altValue\030\002 \001(\t\022\014\n" +
-      "\004text\030\003 \001(\t\022\014\n\004type\030\004 \001(\t\022\013\n\003tid\030\005 \001(\t\022\022" +
-      "\n\nbeginPoint\030\006 \001(\r\022\020\n\010endPoint\030\007 \001(\r\"\333\001\n" +
-      "\006Entity\022\021\n\theadStart\030\006 \001(\r\022\017\n\007headEnd\030\007 " +
-      "\001(\r\022\023\n\013mentionType\030\010 \001(\t\022\026\n\016normalizedNa" +
-      "me\030\t \001(\t\022\026\n\016headTokenIndex\030\n \001(\r\022\017\n\007core" +
-      "fID\030\013 \001(\t\022\020\n\010objectID\030\001 \001(\t\022\023\n\013extentSta" +
-      "rt\030\002 \001(\r\022\021\n\textentEnd\030\003 \001(\r\022\014\n\004type\030\004 \001(" +
-      "\t\022\017\n\007subtype\030\005 \001(\t\"\267\001\n\010Relation\022\017\n\007argNa" +
-      "me\030\006 \003(\t\022.\n\003arg\030\007 \003(\0132!.edu.stanford.nlp" +
-      ".pipeline.Entity\022\021\n\tsignature\030\010 \001(\t\022\020\n\010o" +
-      "bjectID\030\001 \001(\t\022\023\n\013extentStart\030\002 \001(\r\022\021\n\tex" +
-      "tentEnd\030\003 \001(\r\022\014\n\004type\030\004 \001(\t\022\017\n\007subtype\030\005" +
-      " \001(\t\"\262\001\n\010Operator\022\014\n\004name\030\001 \002(\t\022\033\n\023quant" +
-      "ifierSpanBegin\030\002 \002(\005\022\031\n\021quantifierSpanEn" +
-      "d\030\003 \002(\005\022\030\n\020subjectSpanBegin\030\004 \002(\005\022\026\n\016sub" +
-      "jectSpanEnd\030\005 \002(\005\022\027\n\017objectSpanBegin\030\006 \002" +
-      "(\005\022\025\n\robjectSpanEnd\030\007 \002(\005\"\251\004\n\010Polarity\022K" +
-      "\n\022projectEquivalence\030\001 \002(\0162/.edu.stanfor" +
-      "d.nlp.pipeline.NaturalLogicRelation\022Q\n\030p" +
-      "rojectForwardEntailment\030\002 \002(\0162/.edu.stan" +
-      "ford.nlp.pipeline.NaturalLogicRelation\022Q" +
-      "\n\030projectReverseEntailment\030\003 \002(\0162/.edu.s" +
-      "tanford.nlp.pipeline.NaturalLogicRelatio" +
-      "n\022H\n\017projectNegation\030\004 \002(\0162/.edu.stanfor" +
-      "d.nlp.pipeline.NaturalLogicRelation\022K\n\022p" +
-      "rojectAlternation\030\005 \002(\0162/.edu.stanford.n" +
-      "lp.pipeline.NaturalLogicRelation\022E\n\014proj" +
-      "ectCover\030\006 \002(\0162/.edu.stanford.nlp.pipeli" +
-      "ne.NaturalLogicRelation\022L\n\023projectIndepe" +
-      "ndence\030\007 \002(\0162/.edu.stanford.nlp.pipeline" +
-      ".NaturalLogicRelation\"\335\002\n\nNERMention\022\025\n\r" +
-      "sentenceIndex\030\001 \001(\r\022%\n\035tokenStartInSente" +
-      "nceInclusive\030\002 \002(\r\022#\n\033tokenEndInSentence" +
-      "Exclusive\030\003 \002(\r\022\013\n\003ner\030\004 \002(\t\022\025\n\rnormaliz" +
-      "edNER\030\005 \001(\t\022\022\n\nentityType\030\006 \001(\t\022/\n\005timex" +
-      "\030\007 \001(\0132 .edu.stanford.nlp.pipeline.Timex" +
-      "\022\027\n\017wikipediaEntity\030\010 \001(\t\022\016\n\006gender\030\t \001(" +
-      "\t\022\032\n\022entityMentionIndex\030\n \001(\r\022#\n\033canonic" +
-      "alEntityMentionIndex\030\013 \001(\r\022\031\n\021entityMent" +
-      "ionText\030\014 \001(\t\"Y\n\020SentenceFragment\022\022\n\ntok" +
-      "enIndex\030\001 \003(\r\022\014\n\004root\030\002 \001(\r\022\024\n\014assumedTr" +
-      "uth\030\003 \001(\010\022\r\n\005score\030\004 \001(\001\":\n\rTokenLocatio" +
-      "n\022\025\n\rsentenceIndex\030\001 \001(\r\022\022\n\ntokenIndex\030\002" +
-      " \001(\r\"\232\003\n\016RelationTriple\022\017\n\007subject\030\001 \001(\t" +
-      "\022\020\n\010relation\030\002 \001(\t\022\016\n\006object\030\003 \001(\t\022\022\n\nco" +
-      "nfidence\030\004 \001(\001\022?\n\rsubjectTokens\030\r \003(\0132(." +
-      "edu.stanford.nlp.pipeline.TokenLocation\022" +
-      "@\n\016relationTokens\030\016 \003(\0132(.edu.stanford.n" +
-      "lp.pipeline.TokenLocation\022>\n\014objectToken" +
-      "s\030\017 \003(\0132(.edu.stanford.nlp.pipeline.Toke" +
-      "nLocation\0228\n\004tree\030\010 \001(\0132*.edu.stanford.n" +
-      "lp.pipeline.DependencyGraph\022\016\n\006istmod\030\t " +
-      "\001(\010\022\020\n\010prefixBe\030\n \001(\010\022\020\n\010suffixBe\030\013 \001(\010\022" +
-      "\020\n\010suffixOf\030\014 \001(\010\"-\n\017MapStringString\022\013\n\003" +
-      "key\030\001 \003(\t\022\r\n\005value\030\002 \003(\t\"*\n\014MapIntString" +
-      "\022\013\n\003key\030\001 \003(\r\022\r\n\005value\030\002 \003(\t\"\374\001\n\007Section" +
-      "\022\021\n\tcharBegin\030\001 \002(\r\022\017\n\007charEnd\030\002 \002(\r\022\016\n\006" +
-      "author\030\003 \001(\t\022\027\n\017sentenceIndexes\030\004 \003(\r\022\020\n" +
-      "\010datetime\030\005 \001(\t\0220\n\006quotes\030\006 \003(\0132 .edu.st" +
-      "anford.nlp.pipeline.Quote\022\027\n\017authorCharB" +
-      "egin\030\007 \001(\r\022\025\n\rauthorCharEnd\030\010 \001(\r\0220\n\006xml" +
-      "Tag\030\t \002(\0132 .edu.stanford.nlp.pipeline.To" +
-      "ken\"\274\002\n\016SemgrexRequest\022\017\n\007semgrex\030\001 \003(\t\022" +
-      "E\n\005query\030\002 \003(\01326.edu.stanford.nlp.pipeli" +
-      "ne.SemgrexRequest.Dependencies\032\321\001\n\014Depen" +
-      "dencies\022/\n\005token\030\001 \003(\0132 .edu.stanford.nl" +
-      "p.pipeline.Token\0229\n\005graph\030\002 \002(\0132*.edu.st" +
-      "anford.nlp.pipeline.DependencyGraph\022A\n\re" +
-      "nhancedGraph\030\003 \001(\0132*.edu.stanford.nlp.pi" +
-      "peline.DependencyGraph\022\022\n\nsentenceID\030\004 \001" +
-      "(\t\"\224\t\n\017SemgrexResponse\022K\n\010sentence\030\001 \003(\013" +
+      "\017\n\007mwtText\030E \001(\t\022\017\n\007mwtMisc\030N \001(\t\022?\n\013mwt" +
+      "Features\030Q \001(\0132*.edu.stanford.nlp.pipeli" +
+      "ne.MapStringString\022\024\n\014numericValue\030F \001(\004" +
+      "\022\023\n\013numericType\030G \001(\t\022\035\n\025numericComposit" +
+      "eValue\030H \001(\004\022\034\n\024numericCompositeType\030I \001" +
+      "(\t\022\034\n\024codepointOffsetBegin\030J \001(\r\022\032\n\022code" +
+      "pointOffsetEnd\030K \001(\r\022\r\n\005index\030O \001(\r\022\022\n\ne" +
+      "mptyIndex\030P \001(\r*\005\010d\020\200\002\"\344\003\n\005Quote\022\014\n\004text" +
+      "\030\001 \001(\t\022\r\n\005begin\030\002 \001(\r\022\013\n\003end\030\003 \001(\r\022\025\n\rse" +
+      "ntenceBegin\030\005 \001(\r\022\023\n\013sentenceEnd\030\006 \001(\r\022\022" +
+      "\n\ntokenBegin\030\007 \001(\r\022\020\n\010tokenEnd\030\010 \001(\r\022\r\n\005" +
+      "docid\030\t \001(\t\022\r\n\005index\030\n \001(\r\022\016\n\006author\030\013 \001" +
+      "(\t\022\017\n\007mention\030\014 \001(\t\022\024\n\014mentionBegin\030\r \001(" +
+      "\r\022\022\n\nmentionEnd\030\016 \001(\r\022\023\n\013mentionType\030\017 \001" +
+      "(\t\022\024\n\014mentionSieve\030\020 \001(\t\022\017\n\007speaker\030\021 \001(" +
+      "\t\022\024\n\014speakerSieve\030\022 \001(\t\022\030\n\020canonicalMent" +
+      "ion\030\023 \001(\t\022\035\n\025canonicalMentionBegin\030\024 \001(\r" +
+      "\022\033\n\023canonicalMentionEnd\030\025 \001(\r\022N\n\032attribu" +
+      "tionDependencyGraph\030\026 \001(\0132*.edu.stanford" +
+      ".nlp.pipeline.DependencyGraph\"\307\001\n\tParseT" +
+      "ree\0223\n\005child\030\001 \003(\0132$.edu.stanford.nlp.pi" +
+      "peline.ParseTree\022\r\n\005value\030\002 \001(\t\022\027\n\017yield" +
+      "BeginIndex\030\003 \001(\r\022\025\n\ryieldEndIndex\030\004 \001(\r\022" +
+      "\r\n\005score\030\005 \001(\001\0227\n\tsentiment\030\006 \001(\0162$.edu." +
+      "stanford.nlp.pipeline.Sentiment\"\233\004\n\017Depe" +
+      "ndencyGraph\022=\n\004node\030\001 \003(\0132/.edu.stanford" +
+      ".nlp.pipeline.DependencyGraph.Node\022=\n\004ed" +
+      "ge\030\002 \003(\0132/.edu.stanford.nlp.pipeline.Dep" +
+      "endencyGraph.Edge\022\020\n\004root\030\003 \003(\rB\002\020\001\022/\n\005t" +
+      "oken\030\004 \003(\0132 .edu.stanford.nlp.pipeline.T" +
+      "oken\022\024\n\010rootNode\030\005 \003(\rB\002\020\001\032X\n\004Node\022\025\n\rse" +
+      "ntenceIndex\030\001 \002(\r\022\r\n\005index\030\002 \002(\r\022\026\n\016copy" +
+      "Annotation\030\003 \001(\r\022\022\n\nemptyIndex\030\004 \001(\r\032\326\001\n" +
+      "\004Edge\022\016\n\006source\030\001 \002(\r\022\016\n\006target\030\002 \002(\r\022\013\n" +
+      "\003dep\030\003 \001(\t\022\017\n\007isExtra\030\004 \001(\010\022\022\n\nsourceCop" +
+      "y\030\005 \001(\r\022\022\n\ntargetCopy\030\006 \001(\r\022\023\n\013sourceEmp" +
+      "ty\030\010 \001(\r\022\023\n\013targetEmpty\030\t \001(\r\022>\n\010languag" +
+      "e\030\007 \001(\0162#.edu.stanford.nlp.pipeline.Lang" +
+      "uage:\007Unknown\"\306\002\n\nCorefChain\022\017\n\007chainID\030" +
+      "\001 \002(\005\022C\n\007mention\030\002 \003(\01322.edu.stanford.nl" +
+      "p.pipeline.CorefChain.CorefMention\022\026\n\016re" +
+      "presentative\030\003 \002(\r\032\311\001\n\014CorefMention\022\021\n\tm" +
+      "entionID\030\001 \001(\005\022\023\n\013mentionType\030\002 \001(\t\022\016\n\006n" +
+      "umber\030\003 \001(\t\022\016\n\006gender\030\004 \001(\t\022\017\n\007animacy\030\005" +
+      " \001(\t\022\022\n\nbeginIndex\030\006 \001(\r\022\020\n\010endIndex\030\007 \001" +
+      "(\r\022\021\n\theadIndex\030\t \001(\r\022\025\n\rsentenceIndex\030\n" +
+      " \001(\r\022\020\n\010position\030\013 \001(\r\"\357\010\n\007Mention\022\021\n\tme" +
+      "ntionID\030\001 \001(\005\022\023\n\013mentionType\030\002 \001(\t\022\016\n\006nu" +
+      "mber\030\003 \001(\t\022\016\n\006gender\030\004 \001(\t\022\017\n\007animacy\030\005 " +
+      "\001(\t\022\016\n\006person\030\006 \001(\t\022\022\n\nstartIndex\030\007 \001(\r\022" +
+      "\020\n\010endIndex\030\t \001(\r\022\021\n\theadIndex\030\n \001(\005\022\022\n\n" +
+      "headString\030\013 \001(\t\022\021\n\tnerString\030\014 \001(\t\022\023\n\013o" +
+      "riginalRef\030\r \001(\005\022\032\n\022goldCorefClusterID\030\016" +
+      " \001(\005\022\026\n\016corefClusterID\030\017 \001(\005\022\022\n\nmentionN" +
+      "um\030\020 \001(\005\022\017\n\007sentNum\030\021 \001(\005\022\r\n\005utter\030\022 \001(\005" +
+      "\022\021\n\tparagraph\030\023 \001(\005\022\021\n\tisSubject\030\024 \001(\010\022\026" +
+      "\n\016isDirectObject\030\025 \001(\010\022\030\n\020isIndirectObje" +
+      "ct\030\026 \001(\010\022\033\n\023isPrepositionObject\030\027 \001(\010\022\017\n" +
+      "\007hasTwin\030\030 \001(\010\022\017\n\007generic\030\031 \001(\010\022\023\n\013isSin" +
+      "gleton\030\032 \001(\010\022\032\n\022hasBasicDependency\030\033 \001(\010" +
+      "\022\035\n\025hasEnhancedDependency\030\034 \001(\010\022\033\n\023hasCo" +
+      "ntextParseTree\030\035 \001(\010\022?\n\017headIndexedWord\030" +
+      "\036 \001(\0132&.edu.stanford.nlp.pipeline.Indexe" +
+      "dWord\022=\n\rdependingVerb\030\037 \001(\0132&.edu.stanf" +
+      "ord.nlp.pipeline.IndexedWord\0228\n\010headWord" +
+      "\030  \001(\0132&.edu.stanford.nlp.pipeline.Index" +
+      "edWord\022;\n\013speakerInfo\030! \001(\0132&.edu.stanfo" +
+      "rd.nlp.pipeline.SpeakerInfo\022=\n\rsentenceW" +
+      "ords\0302 \003(\0132&.edu.stanford.nlp.pipeline.I" +
+      "ndexedWord\022<\n\014originalSpan\0303 \003(\0132&.edu.s" +
+      "tanford.nlp.pipeline.IndexedWord\022\022\n\ndepe" +
+      "ndents\0304 \003(\t\022\031\n\021preprocessedTerms\0305 \003(\t\022" +
+      "\023\n\013appositions\0306 \003(\005\022\034\n\024predicateNominat" +
+      "ives\0307 \003(\005\022\030\n\020relativePronouns\0308 \003(\005\022\023\n\013" +
+      "listMembers\0309 \003(\005\022\025\n\rbelongToLists\030: \003(\005" +
+      "\"X\n\013IndexedWord\022\023\n\013sentenceNum\030\001 \001(\005\022\022\n\n" +
+      "tokenIndex\030\002 \001(\005\022\r\n\005docID\030\003 \001(\005\022\021\n\tcopyC" +
+      "ount\030\004 \001(\r\"4\n\013SpeakerInfo\022\023\n\013speakerName" +
+      "\030\001 \001(\t\022\020\n\010mentions\030\002 \003(\005\"\"\n\004Span\022\r\n\005begi" +
+      "n\030\001 \002(\r\022\013\n\003end\030\002 \002(\r\"w\n\005Timex\022\r\n\005value\030\001" +
+      " \001(\t\022\020\n\010altValue\030\002 \001(\t\022\014\n\004text\030\003 \001(\t\022\014\n\004" +
+      "type\030\004 \001(\t\022\013\n\003tid\030\005 \001(\t\022\022\n\nbeginPoint\030\006 " +
+      "\001(\r\022\020\n\010endPoint\030\007 \001(\r\"\333\001\n\006Entity\022\021\n\thead" +
+      "Start\030\006 \001(\r\022\017\n\007headEnd\030\007 \001(\r\022\023\n\013mentionT" +
+      "ype\030\010 \001(\t\022\026\n\016normalizedName\030\t \001(\t\022\026\n\016hea" +
+      "dTokenIndex\030\n \001(\r\022\017\n\007corefID\030\013 \001(\t\022\020\n\010ob" +
+      "jectID\030\001 \001(\t\022\023\n\013extentStart\030\002 \001(\r\022\021\n\text" +
+      "entEnd\030\003 \001(\r\022\014\n\004type\030\004 \001(\t\022\017\n\007subtype\030\005 " +
+      "\001(\t\"\267\001\n\010Relation\022\017\n\007argName\030\006 \003(\t\022.\n\003arg" +
+      "\030\007 \003(\0132!.edu.stanford.nlp.pipeline.Entit" +
+      "y\022\021\n\tsignature\030\010 \001(\t\022\020\n\010objectID\030\001 \001(\t\022\023" +
+      "\n\013extentStart\030\002 \001(\r\022\021\n\textentEnd\030\003 \001(\r\022\014" +
+      "\n\004type\030\004 \001(\t\022\017\n\007subtype\030\005 \001(\t\"\262\001\n\010Operat" +
+      "or\022\014\n\004name\030\001 \002(\t\022\033\n\023quantifierSpanBegin\030" +
+      "\002 \002(\005\022\031\n\021quantifierSpanEnd\030\003 \002(\005\022\030\n\020subj" +
+      "ectSpanBegin\030\004 \002(\005\022\026\n\016subjectSpanEnd\030\005 \002" +
+      "(\005\022\027\n\017objectSpanBegin\030\006 \002(\005\022\025\n\robjectSpa" +
+      "nEnd\030\007 \002(\005\"\251\004\n\010Polarity\022K\n\022projectEquiva" +
+      "lence\030\001 \002(\0162/.edu.stanford.nlp.pipeline." +
+      "NaturalLogicRelation\022Q\n\030projectForwardEn" +
+      "tailment\030\002 \002(\0162/.edu.stanford.nlp.pipeli" +
+      "ne.NaturalLogicRelation\022Q\n\030projectRevers" +
+      "eEntailment\030\003 \002(\0162/.edu.stanford.nlp.pip" +
+      "eline.NaturalLogicRelation\022H\n\017projectNeg" +
+      "ation\030\004 \002(\0162/.edu.stanford.nlp.pipeline." +
+      "NaturalLogicRelation\022K\n\022projectAlternati" +
+      "on\030\005 \002(\0162/.edu.stanford.nlp.pipeline.Nat" +
+      "uralLogicRelation\022E\n\014projectCover\030\006 \002(\0162" +
+      "/.edu.stanford.nlp.pipeline.NaturalLogic" +
+      "Relation\022L\n\023projectIndependence\030\007 \002(\0162/." +
+      "edu.stanford.nlp.pipeline.NaturalLogicRe" +
+      "lation\"\335\002\n\nNERMention\022\025\n\rsentenceIndex\030\001" +
+      " \001(\r\022%\n\035tokenStartInSentenceInclusive\030\002 " +
+      "\002(\r\022#\n\033tokenEndInSentenceExclusive\030\003 \002(\r" +
+      "\022\013\n\003ner\030\004 \002(\t\022\025\n\rnormalizedNER\030\005 \001(\t\022\022\n\n" +
+      "entityType\030\006 \001(\t\022/\n\005timex\030\007 \001(\0132 .edu.st" +
+      "anford.nlp.pipeline.Timex\022\027\n\017wikipediaEn" +
+      "tity\030\010 \001(\t\022\016\n\006gender\030\t \001(\t\022\032\n\022entityMent" +
+      "ionIndex\030\n \001(\r\022#\n\033canonicalEntityMention" +
+      "Index\030\013 \001(\r\022\031\n\021entityMentionText\030\014 \001(\t\"Y" +
+      "\n\020SentenceFragment\022\022\n\ntokenIndex\030\001 \003(\r\022\014" +
+      "\n\004root\030\002 \001(\r\022\024\n\014assumedTruth\030\003 \001(\010\022\r\n\005sc" +
+      "ore\030\004 \001(\001\":\n\rTokenLocation\022\025\n\rsentenceIn" +
+      "dex\030\001 \001(\r\022\022\n\ntokenIndex\030\002 \001(\r\"\232\003\n\016Relati" +
+      "onTriple\022\017\n\007subject\030\001 \001(\t\022\020\n\010relation\030\002 " +
+      "\001(\t\022\016\n\006object\030\003 \001(\t\022\022\n\nconfidence\030\004 \001(\001\022" +
+      "?\n\rsubjectTokens\030\r \003(\0132(.edu.stanford.nl" +
+      "p.pipeline.TokenLocation\022@\n\016relationToke" +
+      "ns\030\016 \003(\0132(.edu.stanford.nlp.pipeline.Tok" +
+      "enLocation\022>\n\014objectTokens\030\017 \003(\0132(.edu.s" +
+      "tanford.nlp.pipeline.TokenLocation\0228\n\004tr" +
+      "ee\030\010 \001(\0132*.edu.stanford.nlp.pipeline.Dep" +
+      "endencyGraph\022\016\n\006istmod\030\t \001(\010\022\020\n\010prefixBe" +
+      "\030\n \001(\010\022\020\n\010suffixBe\030\013 \001(\010\022\020\n\010suffixOf\030\014 \001" +
+      "(\010\"-\n\017MapStringString\022\013\n\003key\030\001 \003(\t\022\r\n\005va" +
+      "lue\030\002 \003(\t\"*\n\014MapIntString\022\013\n\003key\030\001 \003(\r\022\r" +
+      "\n\005value\030\002 \003(\t\"\374\001\n\007Section\022\021\n\tcharBegin\030\001" +
+      " \002(\r\022\017\n\007charEnd\030\002 \002(\r\022\016\n\006author\030\003 \001(\t\022\027\n" +
+      "\017sentenceIndexes\030\004 \003(\r\022\020\n\010datetime\030\005 \001(\t" +
+      "\0220\n\006quotes\030\006 \003(\0132 .edu.stanford.nlp.pipe" +
+      "line.Quote\022\027\n\017authorCharBegin\030\007 \001(\r\022\025\n\ra" +
+      "uthorCharEnd\030\010 \001(\r\0220\n\006xmlTag\030\t \002(\0132 .edu" +
+      ".stanford.nlp.pipeline.Token\"\274\002\n\016Semgrex" +
+      "Request\022\017\n\007semgrex\030\001 \003(\t\022E\n\005query\030\002 \003(\0132" +
+      "6.edu.stanford.nlp.pipeline.SemgrexReque" +
+      "st.Dependencies\032\321\001\n\014Dependencies\022/\n\005toke" +
+      "n\030\001 \003(\0132 .edu.stanford.nlp.pipeline.Toke" +
+      "n\0229\n\005graph\030\002 \002(\0132*.edu.stanford.nlp.pipe" +
+      "line.DependencyGraph\022A\n\renhancedGraph\030\003 " +
+      "\001(\0132*.edu.stanford.nlp.pipeline.Dependen" +
+      "cyGraph\022\022\n\nsentenceID\030\004 \001(\t\"\224\t\n\017SemgrexR" +
+      "esponse\022K\n\010sentence\030\001 \003(\01329.edu.stanford" +
+      ".nlp.pipeline.SemgrexResponse.SentenceRe" +
+      "sult\032O\n\tNamedNode\022\014\n\004name\030\001 \002(\t\022\022\n\nmatch" +
+      "Index\030\002 \002(\005\022\014\n\004copy\030\003 \001(\r\022\022\n\nemptyIndex\030" +
+      "\004 \001(\r\032+\n\rNamedRelation\022\014\n\004name\030\001 \002(\t\022\014\n\004" +
+      "reln\030\002 \002(\t\032\357\001\n\tNamedEdge\022\014\n\004name\030\001 \002(\t\022\016" +
+      "\n\006source\030\002 \002(\005\022\016\n\006target\030\003 \002(\005\022\014\n\004reln\030\004" +
+      " \001(\t\022\017\n\007isExtra\030\005 \001(\010\022\022\n\nsourceCopy\030\006 \001(" +
+      "\r\022\022\n\ntargetCopy\030\007 \001(\r\022\023\n\013sourceEmpty\030\010 \001" +
+      "(\r\022\023\n\013targetEmpty\030\t \001(\r\022C\n\005graph\030\n \001(\01624" +
+      ".edu.stanford.nlp.pipeline.SemgrexRespon" +
+      "se.GraphName\032-\n\016VariableString\022\014\n\004name\030\001" +
+      " \002(\t\022\r\n\005value\030\002 \002(\t\032\222\003\n\005Match\022\022\n\nmatchIn" +
+      "dex\030\001 \002(\005\022\021\n\tmatchCopy\030\010 \001(\r\022\027\n\017matchEmp" +
+      "tyIndex\030\t \001(\r\022B\n\004node\030\002 \003(\01324.edu.stanfo" +
+      "rd.nlp.pipeline.SemgrexResponse.NamedNod" +
+      "e\022F\n\004reln\030\003 \003(\01328.edu.stanford.nlp.pipel" +
+      "ine.SemgrexResponse.NamedRelation\022B\n\004edg" +
+      "e\030\006 \003(\01324.edu.stanford.nlp.pipeline.Semg" +
+      "rexResponse.NamedEdge\022L\n\tvarstring\030\007 \003(\013" +
       "29.edu.stanford.nlp.pipeline.SemgrexResp" +
-      "onse.SentenceResult\032O\n\tNamedNode\022\014\n\004name" +
-      "\030\001 \002(\t\022\022\n\nmatchIndex\030\002 \002(\005\022\014\n\004copy\030\003 \001(\r" +
-      "\022\022\n\nemptyIndex\030\004 \001(\r\032+\n\rNamedRelation\022\014\n" +
-      "\004name\030\001 \002(\t\022\014\n\004reln\030\002 \002(\t\032\357\001\n\tNamedEdge\022" +
-      "\014\n\004name\030\001 \002(\t\022\016\n\006source\030\002 \002(\005\022\016\n\006target\030" +
-      "\003 \002(\005\022\014\n\004reln\030\004 \001(\t\022\017\n\007isExtra\030\005 \001(\010\022\022\n\n" +
-      "sourceCopy\030\006 \001(\r\022\022\n\ntargetCopy\030\007 \001(\r\022\023\n\013" +
-      "sourceEmpty\030\010 \001(\r\022\023\n\013targetEmpty\030\t \001(\r\022C" +
-      "\n\005graph\030\n \001(\01624.edu.stanford.nlp.pipelin" +
-      "e.SemgrexResponse.GraphName\032-\n\016VariableS" +
-      "tring\022\014\n\004name\030\001 \002(\t\022\r\n\005value\030\002 \002(\t\032\222\003\n\005M" +
-      "atch\022\022\n\nmatchIndex\030\001 \002(\005\022\021\n\tmatchCopy\030\010 " +
-      "\001(\r\022\027\n\017matchEmptyIndex\030\t \001(\r\022B\n\004node\030\002 \003" +
-      "(\01324.edu.stanford.nlp.pipeline.SemgrexRe" +
-      "sponse.NamedNode\022F\n\004reln\030\003 \003(\01328.edu.sta" +
-      "nford.nlp.pipeline.SemgrexResponse.Named" +
-      "Relation\022B\n\004edge\030\006 \003(\01324.edu.stanford.nl" +
-      "p.pipeline.SemgrexResponse.NamedEdge\022L\n\t" +
-      "varstring\030\007 \003(\01329.edu.stanford.nlp.pipel" +
-      "ine.SemgrexResponse.VariableString\022\025\n\rse" +
-      "ntenceIndex\030\004 \001(\005\022\024\n\014semgrexIndex\030\005 \001(\005\032" +
-      "f\n\rPatternResult\022?\n\005match\030\001 \003(\01320.edu.st" +
-      "anford.nlp.pipeline.SemgrexResponse.Matc" +
-      "h\022\024\n\014semgrexIndex\030\002 \001(\005\032r\n\016SentenceResul" +
-      "t\022I\n\007pattern\030\001 \003(\01328.edu.stanford.nlp.pi" +
-      "peline.SemgrexResponse.PatternResult\022\025\n\r" +
-      "sentenceIndex\030\002 \001(\005\"$\n\tGraphName\022\t\n\005BASI" +
-      "C\020\000\022\014\n\010ENHANCED\020\001\"\360\001\n\017SsurgeonRequest\022E\n" +
-      "\010ssurgeon\030\001 \003(\01323.edu.stanford.nlp.pipel" +
-      "ine.SsurgeonRequest.Ssurgeon\0229\n\005graph\030\002 " +
-      "\003(\0132*.edu.stanford.nlp.pipeline.Dependen" +
-      "cyGraph\032[\n\010Ssurgeon\022\017\n\007semgrex\030\001 \001(\t\022\021\n\t" +
-      "operation\030\002 \003(\t\022\n\n\002id\030\003 \001(\t\022\r\n\005notes\030\004 \001" +
-      "(\t\022\020\n\010language\030\005 \001(\t\"\274\001\n\020SsurgeonRespons" +
-      "e\022J\n\006result\030\001 \003(\0132:.edu.stanford.nlp.pip" +
-      "eline.SsurgeonResponse.SsurgeonResult\032\\\n" +
-      "\016SsurgeonResult\0229\n\005graph\030\001 \001(\0132*.edu.sta" +
-      "nford.nlp.pipeline.DependencyGraph\022\017\n\007ch" +
-      "anged\030\002 \001(\010\"W\n\022TokensRegexRequest\0220\n\003doc" +
-      "\030\001 \002(\0132#.edu.stanford.nlp.pipeline.Docum" +
-      "ent\022\017\n\007pattern\030\002 \003(\t\"\247\003\n\023TokensRegexResp" +
-      "onse\022J\n\005match\030\001 \003(\0132;.edu.stanford.nlp.p" +
-      "ipeline.TokensRegexResponse.PatternMatch" +
-      "\0329\n\rMatchLocation\022\014\n\004text\030\001 \001(\t\022\r\n\005begin" +
-      "\030\002 \001(\005\022\013\n\003end\030\003 \001(\005\032\263\001\n\005Match\022\020\n\010sentenc" +
-      "e\030\001 \002(\005\022K\n\005match\030\002 \002(\0132<.edu.stanford.nl" +
-      "p.pipeline.TokensRegexResponse.MatchLoca" +
-      "tion\022K\n\005group\030\003 \003(\0132<.edu.stanford.nlp.p" +
-      "ipeline.TokensRegexResponse.MatchLocatio" +
-      "n\032S\n\014PatternMatch\022C\n\005match\030\001 \003(\01324.edu.s" +
-      "tanford.nlp.pipeline.TokensRegexResponse" +
-      ".Match\"\256\001\n\031DependencyEnhancerRequest\0225\n\010" +
-      "document\030\001 \002(\0132#.edu.stanford.nlp.pipeli" +
-      "ne.Document\0227\n\010language\030\002 \001(\0162#.edu.stan" +
-      "ford.nlp.pipeline.LanguageH\000\022\032\n\020relative" +
-      "Pronouns\030\003 \001(\tH\000B\005\n\003ref\"\264\001\n\022FlattenedPar" +
-      "seTree\022A\n\005nodes\030\001 \003(\01322.edu.stanford.nlp" +
-      ".pipeline.FlattenedParseTree.Node\032[\n\004Nod" +
-      "e\022\022\n\010openNode\030\001 \001(\010H\000\022\023\n\tcloseNode\030\002 \001(\010" +
-      "H\000\022\017\n\005value\030\003 \001(\tH\000\022\r\n\005score\030\004 \001(\001B\n\n\010co" +
-      "ntents\"\366\001\n\025EvaluateParserRequest\022N\n\010tree" +
-      "bank\030\001 \003(\0132<.edu.stanford.nlp.pipeline.E" +
-      "valuateParserRequest.ParseResult\032\214\001\n\013Par" +
-      "seResult\022;\n\004gold\030\001 \002(\0132-.edu.stanford.nl" +
-      "p.pipeline.FlattenedParseTree\022@\n\tpredict" +
-      "ed\030\002 \003(\0132-.edu.stanford.nlp.pipeline.Fla" +
-      "ttenedParseTree\"E\n\026EvaluateParserRespons" +
-      "e\022\n\n\002f1\030\001 \002(\001\022\017\n\007kbestF1\030\002 \001(\001\022\016\n\006treeF1" +
-      "\030\003 \003(\001\"\310\001\n\017TsurgeonRequest\022H\n\noperations" +
-      "\030\001 \003(\01324.edu.stanford.nlp.pipeline.Tsurg" +
-      "eonRequest.Operation\022<\n\005trees\030\002 \003(\0132-.ed" +
-      "u.stanford.nlp.pipeline.FlattenedParseTr" +
-      "ee\032-\n\tOperation\022\016\n\006tregex\030\001 \002(\t\022\020\n\010tsurg" +
-      "eon\030\002 \003(\t\"P\n\020TsurgeonResponse\022<\n\005trees\030\001" +
+      "onse.VariableString\022\025\n\rsentenceIndex\030\004 \001" +
+      "(\005\022\024\n\014semgrexIndex\030\005 \001(\005\032f\n\rPatternResul" +
+      "t\022?\n\005match\030\001 \003(\01320.edu.stanford.nlp.pipe" +
+      "line.SemgrexResponse.Match\022\024\n\014semgrexInd" +
+      "ex\030\002 \001(\005\032r\n\016SentenceResult\022I\n\007pattern\030\001 " +
+      "\003(\01328.edu.stanford.nlp.pipeline.SemgrexR" +
+      "esponse.PatternResult\022\025\n\rsentenceIndex\030\002" +
+      " \001(\005\"$\n\tGraphName\022\t\n\005BASIC\020\000\022\014\n\010ENHANCED" +
+      "\020\001\"\377\003\n\017SsurgeonRequest\022E\n\010ssurgeon\030\001 \003(\013" +
+      "23.edu.stanford.nlp.pipeline.SsurgeonReq" +
+      "uest.Ssurgeon\0229\n\005graph\030\002 \003(\0132*.edu.stanf" +
+      "ord.nlp.pipeline.DependencyGraph\022H\n\010sent" +
+      "ence\030\003 \003(\01326.edu.stanford.nlp.pipeline.S" +
+      "emgrexRequest.Dependencies\022?\n\005table\030\004 \003(" +
+      "\01320.edu.stanford.nlp.pipeline.SsurgeonRe" +
+      "quest.Table\032[\n\010Ssurgeon\022\017\n\007semgrex\030\001 \001(\t" +
+      "\022\021\n\toperation\030\002 \003(\t\022\n\n\002id\030\003 \001(\t\022\r\n\005notes" +
+      "\030\004 \001(\t\022\020\n\010language\030\005 \001(\t\032\201\001\n\005Table\022\014\n\004na" +
+      "me\030\001 \001(\t\022E\n\005entry\030\002 \003(\01326.edu.stanford.n" +
+      "lp.pipeline.SsurgeonRequest.Table.Entry\032" +
+      "#\n\005Entry\022\013\n\003key\030\001 \001(\t\022\r\n\005value\030\002 \001(\t\"\333\002\n" +
+      "\020SsurgeonResponse\022J\n\006result\030\001 \003(\0132:.edu." +
+      "stanford.nlp.pipeline.SsurgeonResponse.S" +
+      "surgeonResult\022R\n\016sentenceResult\030\002 \003(\0132:." +
+      "edu.stanford.nlp.pipeline.SsurgeonRespon" +
+      "se.SsurgeonResult\032\246\001\n\016SsurgeonResult\0229\n\005" +
+      "graph\030\001 \001(\0132*.edu.stanford.nlp.pipeline." +
+      "DependencyGraph\022\017\n\007changed\030\002 \001(\010\022H\n\010sent" +
+      "ence\030\003 \001(\01326.edu.stanford.nlp.pipeline.S" +
+      "emgrexRequest.Dependencies\"W\n\022TokensRege" +
+      "xRequest\0220\n\003doc\030\001 \002(\0132#.edu.stanford.nlp" +
+      ".pipeline.Document\022\017\n\007pattern\030\002 \003(\t\"\247\003\n\023" +
+      "TokensRegexResponse\022J\n\005match\030\001 \003(\0132;.edu" +
+      ".stanford.nlp.pipeline.TokensRegexRespon" +
+      "se.PatternMatch\0329\n\rMatchLocation\022\014\n\004text" +
+      "\030\001 \001(\t\022\r\n\005begin\030\002 \001(\005\022\013\n\003end\030\003 \001(\005\032\263\001\n\005M" +
+      "atch\022\020\n\010sentence\030\001 \002(\005\022K\n\005match\030\002 \002(\0132<." +
+      "edu.stanford.nlp.pipeline.TokensRegexRes" +
+      "ponse.MatchLocation\022K\n\005group\030\003 \003(\0132<.edu" +
+      ".stanford.nlp.pipeline.TokensRegexRespon" +
+      "se.MatchLocation\032S\n\014PatternMatch\022C\n\005matc" +
+      "h\030\001 \003(\01324.edu.stanford.nlp.pipeline.Toke" +
+      "nsRegexResponse.Match\"\256\001\n\031DependencyEnha" +
+      "ncerRequest\0225\n\010document\030\001 \002(\0132#.edu.stan" +
+      "ford.nlp.pipeline.Document\0227\n\010language\030\002" +
+      " \001(\0162#.edu.stanford.nlp.pipeline.Languag" +
+      "eH\000\022\032\n\020relativePronouns\030\003 \001(\tH\000B\005\n\003ref\"\264" +
+      "\001\n\022FlattenedParseTree\022A\n\005nodes\030\001 \003(\01322.e" +
+      "du.stanford.nlp.pipeline.FlattenedParseT" +
+      "ree.Node\032[\n\004Node\022\022\n\010openNode\030\001 \001(\010H\000\022\023\n\t" +
+      "closeNode\030\002 \001(\010H\000\022\017\n\005value\030\003 \001(\tH\000\022\r\n\005sc" +
+      "ore\030\004 \001(\001B\n\n\010contents\"\366\001\n\025EvaluateParser" +
+      "Request\022N\n\010treebank\030\001 \003(\0132<.edu.stanford" +
+      ".nlp.pipeline.EvaluateParserRequest.Pars" +
+      "eResult\032\214\001\n\013ParseResult\022;\n\004gold\030\001 \002(\0132-." +
+      "edu.stanford.nlp.pipeline.FlattenedParse" +
+      "Tree\022@\n\tpredicted\030\002 \003(\0132-.edu.stanford.n" +
+      "lp.pipeline.FlattenedParseTree\"E\n\026Evalua" +
+      "teParserResponse\022\n\n\002f1\030\001 \002(\001\022\017\n\007kbestF1\030" +
+      "\002 \001(\001\022\016\n\006treeF1\030\003 \003(\001\"\310\001\n\017TsurgeonReques" +
+      "t\022H\n\noperations\030\001 \003(\01324.edu.stanford.nlp" +
+      ".pipeline.TsurgeonRequest.Operation\022<\n\005t" +
+      "rees\030\002 \003(\0132-.edu.stanford.nlp.pipeline.F" +
+      "lattenedParseTree\032-\n\tOperation\022\016\n\006tregex" +
+      "\030\001 \002(\t\022\020\n\010tsurgeon\030\002 \003(\t\"P\n\020TsurgeonResp" +
+      "onse\022<\n\005trees\030\001 \003(\0132-.edu.stanford.nlp.p" +
+      "ipeline.FlattenedParseTree\"\205\001\n\021Morpholog" +
+      "yRequest\022F\n\005words\030\001 \003(\01327.edu.stanford.n" +
+      "lp.pipeline.MorphologyRequest.TaggedWord" +
+      "\032(\n\nTaggedWord\022\014\n\004word\030\001 \002(\t\022\014\n\004xpos\030\002 \001" +
+      "(\t\"\232\001\n\022MorphologyResponse\022I\n\005words\030\001 \003(\013" +
+      "2:.edu.stanford.nlp.pipeline.MorphologyR" +
+      "esponse.WordTagLemma\0329\n\014WordTagLemma\022\014\n\004" +
+      "word\030\001 \002(\t\022\014\n\004xpos\030\002 \001(\t\022\r\n\005lemma\030\003 \002(\t\"" +
+      "Z\n\032DependencyConverterRequest\022<\n\005trees\030\001" +
       " \003(\0132-.edu.stanford.nlp.pipeline.Flatten" +
-      "edParseTree\"\205\001\n\021MorphologyRequest\022F\n\005wor" +
-      "ds\030\001 \003(\01327.edu.stanford.nlp.pipeline.Mor" +
-      "phologyRequest.TaggedWord\032(\n\nTaggedWord\022" +
-      "\014\n\004word\030\001 \002(\t\022\014\n\004xpos\030\002 \001(\t\"\232\001\n\022Morpholo" +
-      "gyResponse\022I\n\005words\030\001 \003(\0132:.edu.stanford" +
-      ".nlp.pipeline.MorphologyResponse.WordTag" +
-      "Lemma\0329\n\014WordTagLemma\022\014\n\004word\030\001 \002(\t\022\014\n\004x" +
-      "pos\030\002 \001(\t\022\r\n\005lemma\030\003 \002(\t\"Z\n\032DependencyCo" +
-      "nverterRequest\022<\n\005trees\030\001 \003(\0132-.edu.stan" +
-      "ford.nlp.pipeline.FlattenedParseTree\"\220\002\n" +
-      "\033DependencyConverterResponse\022`\n\013conversi" +
-      "ons\030\001 \003(\0132K.edu.stanford.nlp.pipeline.De" +
-      "pendencyConverterResponse.DependencyConv" +
-      "ersion\032\216\001\n\024DependencyConversion\0229\n\005graph" +
-      "\030\001 \002(\0132*.edu.stanford.nlp.pipeline.Depen" +
-      "dencyGraph\022;\n\004tree\030\002 \001(\0132-.edu.stanford." +
-      "nlp.pipeline.FlattenedParseTree*\243\001\n\010Lang" +
-      "uage\022\013\n\007Unknown\020\000\022\007\n\003Any\020\001\022\n\n\006Arabic\020\002\022\013" +
-      "\n\007Chinese\020\003\022\013\n\007English\020\004\022\n\n\006German\020\005\022\n\n\006" +
-      "French\020\006\022\n\n\006Hebrew\020\007\022\013\n\007Spanish\020\010\022\024\n\020Uni" +
-      "versalEnglish\020\t\022\024\n\020UniversalChinese\020\n*h\n" +
-      "\tSentiment\022\023\n\017STRONG_NEGATIVE\020\000\022\021\n\rWEAK_" +
-      "NEGATIVE\020\001\022\013\n\007NEUTRAL\020\002\022\021\n\rWEAK_POSITIVE" +
-      "\020\003\022\023\n\017STRONG_POSITIVE\020\004*\223\001\n\024NaturalLogic" +
-      "Relation\022\017\n\013EQUIVALENCE\020\000\022\026\n\022FORWARD_ENT" +
-      "AILMENT\020\001\022\026\n\022REVERSE_ENTAILMENT\020\002\022\014\n\010NEG" +
-      "ATION\020\003\022\017\n\013ALTERNATION\020\004\022\t\n\005COVER\020\005\022\020\n\014I" +
-      "NDEPENDENCE\020\006B*\n\031edu.stanford.nlp.pipeli" +
-      "neB\rCoreNLPProtos"
+      "edParseTree\"\220\002\n\033DependencyConverterRespo" +
+      "nse\022`\n\013conversions\030\001 \003(\0132K.edu.stanford." +
+      "nlp.pipeline.DependencyConverterResponse" +
+      ".DependencyConversion\032\216\001\n\024DependencyConv" +
+      "ersion\0229\n\005graph\030\001 \002(\0132*.edu.stanford.nlp" +
+      ".pipeline.DependencyGraph\022;\n\004tree\030\002 \001(\0132" +
+      "-.edu.stanford.nlp.pipeline.FlattenedPar" +
+      "seTree*\243\001\n\010Language\022\013\n\007Unknown\020\000\022\007\n\003Any\020" +
+      "\001\022\n\n\006Arabic\020\002\022\013\n\007Chinese\020\003\022\013\n\007English\020\004\022" +
+      "\n\n\006German\020\005\022\n\n\006French\020\006\022\n\n\006Hebrew\020\007\022\013\n\007S" +
+      "panish\020\010\022\024\n\020UniversalEnglish\020\t\022\024\n\020Univer" +
+      "salChinese\020\n*h\n\tSentiment\022\023\n\017STRONG_NEGA" +
+      "TIVE\020\000\022\021\n\rWEAK_NEGATIVE\020\001\022\013\n\007NEUTRAL\020\002\022\021" +
+      "\n\rWEAK_POSITIVE\020\003\022\023\n\017STRONG_POSITIVE\020\004*\223" +
+      "\001\n\024NaturalLogicRelation\022\017\n\013EQUIVALENCE\020\000" +
+      "\022\026\n\022FORWARD_ENTAILMENT\020\001\022\026\n\022REVERSE_ENTA" +
+      "ILMENT\020\002\022\014\n\010NEGATION\020\003\022\017\n\013ALTERNATION\020\004\022" +
+      "\t\n\005COVER\020\005\022\020\n\014INDEPENDENCE\020\006B*\n\031edu.stan" +
+      "ford.nlp.pipelineB\rCoreNLPProtos"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -105190,7 +109387,7 @@ public final class CoreNLPProtos {
     internal_static_edu_stanford_nlp_pipeline_Token_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_edu_stanford_nlp_pipeline_Token_descriptor,
-        new java.lang.String[] { "Word", "Pos", "Value", "Category", "Before", "After", "OriginalText", "Ner", "CoarseNER", "FineGrainedNER", "NerLabelProbs", "NormalizedNER", "Lemma", "BeginChar", "EndChar", "Utterance", "Speaker", "SpeakerType", "BeginIndex", "EndIndex", "TokenBeginIndex", "TokenEndIndex", "TimexValue", "HasXmlContext", "XmlContext", "CorefClusterID", "Answer", "HeadWordIndex", "Operator", "Polarity", "PolarityDir", "Span", "Sentiment", "QuotationIndex", "ConllUFeatures", "CoarseTag", "ConllUTokenSpan", "ConllUMisc", "ConllUSecondaryDeps", "WikipediaEntity", "IsNewline", "Gender", "TrueCase", "TrueCaseText", "ChineseChar", "ChineseSeg", "ChineseXMLChar", "ArabicSeg", "SectionName", "SectionAuthor", "SectionDate", "SectionEndLabel", "Parent", "CorefMentionIndex", "EntityMentionIndex", "IsMWT", "IsFirstMWT", "MwtText", "MwtMisc", "NumericValue", "NumericType", "NumericCompositeValue", "NumericCompositeType", "CodepointOffsetBegin", "CodepointOffsetEnd", "Index", "EmptyIndex", });
+        new java.lang.String[] { "Word", "Pos", "Value", "Category", "Before", "After", "OriginalText", "Ner", "CoarseNER", "FineGrainedNER", "NerLabelProbs", "NormalizedNER", "Lemma", "BeginChar", "EndChar", "Utterance", "Speaker", "SpeakerType", "BeginIndex", "EndIndex", "TokenBeginIndex", "TokenEndIndex", "TimexValue", "HasXmlContext", "XmlContext", "CorefClusterID", "Answer", "HeadWordIndex", "Operator", "Polarity", "PolarityDir", "Span", "Sentiment", "QuotationIndex", "ConllUFeatures", "CoarseTag", "ConllUTokenSpan", "ConllUMisc", "ConllUSecondaryDeps", "WikipediaEntity", "IsNewline", "Gender", "TrueCase", "TrueCaseText", "ChineseChar", "ChineseSeg", "ChineseXMLChar", "ArabicSeg", "SectionName", "SectionAuthor", "SectionDate", "SectionEndLabel", "Parent", "CorefMentionIndex", "EntityMentionIndex", "IsMWT", "IsFirstMWT", "MwtText", "MwtMisc", "MwtFeatures", "NumericValue", "NumericType", "NumericCompositeValue", "NumericCompositeType", "CodepointOffsetBegin", "CodepointOffsetEnd", "Index", "EmptyIndex", });
     internal_static_edu_stanford_nlp_pipeline_Quote_descriptor =
       getDescriptor().getMessageTypes().get(3);
     internal_static_edu_stanford_nlp_pipeline_Quote_fieldAccessorTable = new
@@ -105394,25 +109591,37 @@ public final class CoreNLPProtos {
     internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_descriptor,
-        new java.lang.String[] { "Ssurgeon", "Graph", });
+        new java.lang.String[] { "Ssurgeon", "Graph", "Sentence", "Table", });
     internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Ssurgeon_descriptor =
       internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_descriptor.getNestedTypes().get(0);
     internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Ssurgeon_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Ssurgeon_descriptor,
         new java.lang.String[] { "Semgrex", "Operation", "Id", "Notes", "Language", });
+    internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_descriptor =
+      internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_descriptor.getNestedTypes().get(1);
+    internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_descriptor,
+        new java.lang.String[] { "Name", "Entry", });
+    internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_descriptor =
+      internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_descriptor.getNestedTypes().get(0);
+    internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
+        internal_static_edu_stanford_nlp_pipeline_SsurgeonRequest_Table_Entry_descriptor,
+        new java.lang.String[] { "Key", "Value", });
     internal_static_edu_stanford_nlp_pipeline_SsurgeonResponse_descriptor =
       getDescriptor().getMessageTypes().get(26);
     internal_static_edu_stanford_nlp_pipeline_SsurgeonResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_edu_stanford_nlp_pipeline_SsurgeonResponse_descriptor,
-        new java.lang.String[] { "Result", });
+        new java.lang.String[] { "Result", "SentenceResult", });
     internal_static_edu_stanford_nlp_pipeline_SsurgeonResponse_SsurgeonResult_descriptor =
       internal_static_edu_stanford_nlp_pipeline_SsurgeonResponse_descriptor.getNestedTypes().get(0);
     internal_static_edu_stanford_nlp_pipeline_SsurgeonResponse_SsurgeonResult_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessageV3.FieldAccessorTable(
         internal_static_edu_stanford_nlp_pipeline_SsurgeonResponse_SsurgeonResult_descriptor,
-        new java.lang.String[] { "Graph", "Changed", });
+        new java.lang.String[] { "Graph", "Changed", "Sentence", });
     internal_static_edu_stanford_nlp_pipeline_TokensRegexRequest_descriptor =
       getDescriptor().getMessageTypes().get(27);
     internal_static_edu_stanford_nlp_pipeline_TokensRegexRequest_fieldAccessorTable = new

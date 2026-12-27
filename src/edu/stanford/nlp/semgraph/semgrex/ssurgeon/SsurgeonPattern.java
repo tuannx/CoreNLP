@@ -1,16 +1,27 @@
 package edu.stanford.nlp.semgraph.semgrex.ssurgeon;
 
 import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.*;
 
 import edu.stanford.nlp.international.Language;
+import edu.stanford.nlp.io.IOUtils;
+import edu.stanford.nlp.ling.CoreAnnotations;
 import edu.stanford.nlp.ling.IndexedWord;
+import edu.stanford.nlp.pipeline.Annotation;
+import edu.stanford.nlp.pipeline.CoNLLUReader;
 import edu.stanford.nlp.semgraph.SemanticGraph;
+import edu.stanford.nlp.semgraph.SemanticGraphCoreAnnotations;
 import edu.stanford.nlp.semgraph.SemanticGraphFactory;
 import edu.stanford.nlp.semgraph.semgrex.ssurgeon.pred.SsurgPred;
 import edu.stanford.nlp.semgraph.semgrex.*;
+import edu.stanford.nlp.trees.ud.CoNLLUDocumentWriter;
+import edu.stanford.nlp.util.CoreMap;
 import edu.stanford.nlp.util.Generics;
+import edu.stanford.nlp.util.IntPair;
 import edu.stanford.nlp.util.Pair;
+import edu.stanford.nlp.util.logging.Redwood;
 
 /**
  * This represents a source pattern and a subsequent edit script, or a sequence
@@ -26,68 +37,109 @@ import edu.stanford.nlp.util.Pair;
  *
  */
 public class SsurgeonPattern {
-  protected String UID;
-  protected String notes = "";
-  protected Language language = Language.English;
-  protected List<SsurgeonEdit> editScript;
-  protected SemgrexPattern semgrexPattern;
-  protected SemanticGraph semgrexGraph = null; // Source graph semgrex pattern was derived from (used for pattern learning)
-  protected SsurgPred predicateTest = null; // Predicate tests to apply, if non-null, must return true to execute.
+  private static final Redwood.RedwoodChannels log = Redwood.channels(SsurgeonPattern.class);
 
-  // NodeMap is used to maintain a list of named nodes outside of the set in the SemgrexMatcher.
-  // Primarily for newly inserted nodes.
-  private Map<String, IndexedWord> nodeMap = null;
+  /** An identifier for this pattern */
+  protected String UID;
+  /** Free text notes describing this pattern */
+  protected String notes = "";
+  /** The language used when parsing relation names in the edits */
+  protected Language language = Language.English;
+  /** The edits to apply, in order, to each match */
+  protected List<SsurgeonEdit> editScript;
+  /** The pattern which finds the places to edit */
+  protected SemgrexPattern semgrexPattern;
+  /** The graph the semgrex pattern was derived from, if any */
+  protected SemanticGraph semgrexGraph = null; // Source graph semgrex pattern was derived from (used for pattern learning)
+  /** A test which a match must pass for the edits to be applied, or null for no test */
+  protected SsurgPred predicateTest = null; // Predicate tests to apply, if non-null, must return true to execute.
   
+  /**
+   * Creates a pattern with the given edit script.  The list is used directly.
+   *
+   * @param UID an identifier for this pattern
+   * @param pattern the semgrex pattern which finds the places to edit
+   * @param editScript the edits to apply to each match
+   */
   public SsurgeonPattern(String UID, SemgrexPattern pattern, List<SsurgeonEdit> editScript) {
     semgrexPattern = pattern;
     this.UID = UID;
     this.editScript = editScript;
   }
 
+  /**
+   * Creates a pattern with an empty edit script.
+   *
+   * @param UID an identifier for this pattern
+   * @param pattern the semgrex pattern which finds the places to edit
+   */
   public SsurgeonPattern(String UID, SemgrexPattern pattern) {
     this.UID = UID;
     this.semgrexPattern = pattern;
     this.editScript = new ArrayList<>();
   }
 
+  /**
+   * Creates a pattern with an empty edit script, recording the graph the pattern came from.
+   *
+   * @param UID an identifier for this pattern
+   * @param pattern the semgrex pattern which finds the places to edit
+   * @param patternGraph the graph the semgrex pattern was derived from
+   */
   public SsurgeonPattern(String UID, SemgrexPattern pattern, SemanticGraph patternGraph) {
     this(UID, pattern);
     this.semgrexGraph = patternGraph;
   }
 
+  /**
+   * Creates a pattern with the given edit script, using the semgrex pattern's text as the UID.
+   *
+   * @param pattern the semgrex pattern which finds the places to edit
+   * @param editScript the edits to apply to each match; used directly
+   */
   public SsurgeonPattern(SemgrexPattern pattern, List<SsurgeonEdit> editScript) {
     this(pattern.toString(), pattern, editScript);
   }
 
+  /**
+   * Creates a pattern with an empty edit script, using the semgrex pattern's text as the UID.
+   *
+   * @param pattern the semgrex pattern which finds the places to edit
+   */
   public SsurgeonPattern(SemgrexPattern pattern) {
     this(pattern.toString(), pattern);
   }
 
+  /**
+   * Creates a pattern with an empty edit script, using the semgrex
+   * pattern's text as the UID and recording the graph the pattern came from.
+   *
+   * @param pattern the semgrex pattern which finds the places to edit
+   * @param patternGraph the graph the semgrex pattern was derived from
+   */
   public SsurgeonPattern(SemgrexPattern pattern, SemanticGraph patternGraph) {
     this(pattern);
     this.semgrexGraph = patternGraph;
   }
 
+  /**
+   * Sets a test which each match must pass for the edits to be applied.
+   *
+   * @param predicateTest the test, or null for no test
+   */
   public void setPredicate(SsurgPred predicateTest) {
     this.predicateTest = predicateTest;
   }
 
+  /**
+   * Appends an edit to the edit script.
+   *
+   * @param newEdit the edit to add
+   */
   public void addEdit(SsurgeonEdit newEdit) {
-    newEdit.setOwningPattern(this);
     editScript.add(newEdit);
   }
 
-  /**
-   * Adds the node to the set of named nodes registered, using the given name.
-   */
-  public void addNamedNode(IndexedWord node, String name) {
-    nodeMap.put(name, node);
-  }
-  
-  public IndexedWord getNamedNode(String name) {
-    return nodeMap.get(name);
-  }
-  
   @Override
   public String toString() {
     StringWriter buf = new StringWriter();
@@ -113,13 +165,15 @@ public class SsurgeonPattern {
   /** 
    * Executes the given sequence of edits against the SemanticGraph. 
    * 
-   *  NOTE: because the graph could be destructively modified, the matcher may be invalid, and
-   *  thus the pattern will only be executed against the first match.  Repeat this routine on the returned
-   *  SemanticGraph to reapply on other matches.
+   *  Each match which passes the predicate test is applied to its own copy of the graph,
+   *  so the edits for one match do not see those for another.  The copies share
+   *  the original's nodes, so edits which change a node (such as its word) also
+   *  change {@code sg}.  A match which binds two names to the same node is
+   *  skipped.
    *  
    *  TODO: create variant that returns set of expansions while matcher.find() returns true
-   * @param sg SemanticGraph to operate over (NOT destroyed/modified).
-   * @return List of the generated matches
+   * @param sg SemanticGraph to operate over; its edges are not modified
+   * @return one edited graph for each match
    */
   public Collection<SemanticGraph> execute(SemanticGraph sg) {
     Collection<SemanticGraph> generated = new ArrayList<>();
@@ -133,9 +187,8 @@ public class SsurgeonPattern {
       for (String name : nodeNames) {
         IndexedWord curr = matcher.getNode(name);
         if (seen.contains(curr))
-          break nextMatch;
+          continue nextMatch;
         seen.add(curr);
-//        System.out.println("REDUNDANT NODES FOUDN IN SEMGREX MATCH");
       }
       
       // if we do have to test, assemble the tests and arguments based off of the current
@@ -148,9 +201,12 @@ public class SsurgeonPattern {
       // Generate a new graph, since we don't want to mutilate the original graph.
       // We use the same nodes, since the matcher operates off of those.
       SemanticGraph tgt = SemanticGraphFactory.duplicateKeepNodes(sg);
-      nodeMap = Generics.newHashMap();
+      SemgrexGraphs tgtGraphs = new SemgrexGraphs(tgt);
+      // the edits share a copy of the match, so a name or variable one
+      // of them sets is seen by the rest, and not by the next match
+      SemgrexMatch match = new SemgrexMatch(matcher);
       for (SsurgeonEdit edit : editScript) {      
-        edit.evaluate(tgt, matcher);
+        edit.evaluate(tgtGraphs, match);
       }
       generated.add(tgt);
     }
@@ -170,6 +226,9 @@ public class SsurgeonPattern {
    * The graph is always copied, although operations which change the
    * text or otherwise edit a word node will affect the original graph.
    *<br>
+   * A match which fails the pattern's predicate test, if it has one, is
+   * skipped.
+   *<br>
    * It's not clear what to do with a multiple edit pattern.
    * Currently we iterate through multiple patterns.  If any of them fire,
    * we rerun the semgrex and restart.
@@ -181,58 +240,221 @@ public class SsurgeonPattern {
    *   may change the indices, affecting the match.  currently we reindex
    *   and update the SemgrexMatcher when inserting new nodes.
    * </ul>
+   *
+   * @param sg the graph to edit; it is copied, but word nodes are shared as described above
+   * @return the edited copy, and whether any edit changed it
+   * @throws IllegalStateException if the pattern names a graph other than the basic graph
    */
   public Pair<SemanticGraph, Boolean> iterate(SemanticGraph sg) {
-    SemanticGraph copied = new SemanticGraph(sg);
-
-    SemgrexMatcher matcher = semgrexPattern.matcher(copied);
-    boolean anyChanges = false;
-    while (matcher.find()) {
-      // We reset the named node map with each edit set, since these edits
-      // should exist in a separate graph for each unique Semgrex match.
-      nodeMap = Generics.newHashMap();
-      boolean edited = false;
-      for (SsurgeonEdit edit : editScript) {
-        if (edit.evaluate(copied, matcher)) {
-          edited = true;
-          anyChanges = true;
-        }
-      }
-      if (edited) {
-        matcher = semgrexPattern.matcher(copied);
-      }
-    }
-    return new Pair<>(copied, anyChanges);
+    Pair<SemgrexGraphs, Boolean> result = iterate(new SemgrexGraphs(sg));
+    return new Pair<>(result.first().getDefault(), result.second());
   }
 
   /**
-   * Executes the Ssurgeon edit, but with the given Semgrex Pattern, instead of the one attached to this
-   * pattern.
-   * 
-   * NOTE: Predicate tests are still active here, and any named nodes required for evaluation must be
-   * present.
+   * Repeatedly matches and edits the graphs of a sentence, as
+   * {@link #iterate(SemanticGraph)} does for the basic graph alone.
+   *<br>
+   * Each graph is copied, and the copies are matched and edited.  As with
+   * the basic graph alone, the copies share their words and edges with the
+   * originals, so an edit which changes a word, such as EditNode, is seen
+   * in the originals as well.
+   *<br>
+   * The pattern can search the enhanced graph with relations such as
+   * {@code >nsubj@enhanced}.  An edit changes whichever graphs it is
+   * written to change, and one which adds, removes, or renumbers words
+   * does so in every graph, so the graphs keep describing the same words.
+   *
+   * @param graphs the graphs of one sentence, with no alignment; the basic
+   *   graph is required, and the graphs must share their words, as
+   *   {@link #checkSharedWords} describes
+   * @return the edited copies of the graphs, and whether any edit changed them
+   * @throws IllegalArgumentException if the graphs have an alignment, or do not share their words
+   * @throws IllegalStateException if the pattern or an edit names a graph the sentence has not got,
+   *   or an edit leaves the graphs with different IndexedWords for a word, or with different words
+   *   when they had the same words before
    */
-  public Collection<SemanticGraph> execute(SemanticGraph sg, SemgrexPattern overridePattern) throws Exception {
-    SemgrexMatcher matcher = overridePattern.matcher(sg);
-    Collection<SemanticGraph> generated = new ArrayList<>();
-    while (matcher.find()) {
-      if (predicateTest != null) {        
-        if (!predicateTest.test(matcher))
-          continue;
-      }
-      // We reset the named node map with each edit set, since these edits
-      // should exist in a separate graph for each unique Semgrex match.
-      nodeMap = Generics.newHashMap();
-      SemanticGraph tgt = new SemanticGraph(sg);
-      for (SsurgeonEdit edit : editScript) {      
-        edit.evaluate(tgt, matcher);
-      }
-      generated.add(tgt);
+  public Pair<SemgrexGraphs, Boolean> iterate(SemgrexGraphs graphs) {
+    if (graphs.crossAlignment() != null) {
+      throw new IllegalArgumentException("Ssurgeon cannot edit graphs joined by an alignment");
     }
-    return generated;
+    String unshared = unsharedWord(graphs);
+    if (unshared != null) {
+      throw new IllegalArgumentException(unshared);
+    }
+    for (SsurgeonEdit edit : editScript) {
+      for (SemgrexGraphName name : edit.requiredGraphs()) {
+        if (graphs.get(name) == null) {
+          throw new IllegalStateException("Ssurgeon edit " + edit + " edits the " + name + " graph, which the sentence has not got");
+        }
+      }
+    }
+    graphs = copyGraphs(graphs);
+    // every edit keeps the graphs describing the same words, so if they
+    // start out that way, an edit which leaves them otherwise is a bug
+    boolean otherGraphs = false;
+    for (SemgrexGraphName name : SemgrexGraphName.values()) {
+      otherGraphs = otherGraphs || (name != SemgrexGraphName.BASIC && graphs.get(name) != null);
+    }
+    final boolean checkWords = otherGraphs && differentWords(graphs) == null;
+
+    // the edits work on the same graphs the matcher searches
+    SemgrexMatcher matcher = semgrexPattern.matcher(graphs);
+    boolean anyChanges = false;
+    while (matcher.find()) {
+      if (predicateTest != null && !predicateTest.test(matcher)) {
+        continue;
+      }
+      boolean edited = false;
+      // the edits share a copy of the match, so a name or variable one
+      // of them sets is seen by the rest, and the matcher's search,
+      // which goes on when no edit changes anything, is left alone
+      SemgrexMatch match = new SemgrexMatch(matcher);
+      for (SsurgeonEdit edit : editScript) {
+        if (edit.evaluate(graphs, match)) {
+          edited = true;
+          anyChanges = true;
+          if (checkWords) {
+            String different = differentWords(graphs);
+            if (different != null) {
+              throw new IllegalStateException("Ssurgeon edit " + edit + " of pattern " + getUID() + " left the graphs describing different words.  " + different);
+            }
+          }
+        }
+      }
+      if (edited) {
+        matcher = semgrexPattern.matcher(graphs);
+      }
+    }
+    unshared = unsharedWord(graphs);
+    if (unshared != null) {
+      throw new IllegalStateException("Ssurgeon pattern " + getUID() + " left the graphs with different IndexedWords for a word.  " + unshared);
+    }
+    return new Pair<>(graphs, anyChanges);
   }
 
+  /**
+   * Checks that the graphs of a sentence share their words.
+   *<br>
+   * A word in more than one graph, which is to say one with the same
+   * index, empty index, and copy count, must be the very same IndexedWord
+   * in each.  There is then one IndexedWord for each word: an edit to it, such
+   * as EditNode, is seen in every graph, and there is only ever one answer
+   * for what the word is.  An edit which adds, removes, or renumbers words
+   * does the same to each graph, with the same IndexedWords.
+   *<br>
+   * Graphs read from CoNLL-U by CoNLLUReader share their words.  Graphs
+   * built separately, such as with SemanticGraph.valueOf, do not, and
+   * neither do graphs which wrap the same CoreLabels in IndexedWords of
+   * their own.
+   *
+   * @param graphs the graphs of one sentence
+   * @throws IllegalArgumentException naming a word the graphs have different IndexedWords for
+   */
+  public static void checkSharedWords(SemgrexGraphs graphs) {
+    String unshared = unsharedWord(graphs);
+    if (unshared != null) {
+      throw new IllegalArgumentException(unshared);
+    }
+  }
 
+  /** A description of a word the graphs have different IndexedWords for, or null if they share all of their words */
+  private static String unsharedWord(SemgrexGraphs graphs) {
+    SemanticGraph basic = graphs.getDefault();
+    if (basic == null) {
+      return null;
+    }
+    Map<List<Integer>, IndexedWord> basicWords = new HashMap<>();
+    for (IndexedWord word : basic.vertexSet()) {
+      basicWords.put(wordPosition(word), word);
+    }
+    for (SemgrexGraphName name : SemgrexGraphName.values()) {
+      SemanticGraph other = graphs.get(name);
+      if (name == SemgrexGraphName.BASIC || other == null) {
+        continue;
+      }
+      for (IndexedWord word : other.vertexSet()) {
+        IndexedWord basicWord = basicWords.get(wordPosition(word));
+        if (basicWord != null && basicWord != word) {
+          String which = word.copyCount() == 0 ? "word " + word.toCopyOrEmptyIndex() : "copy " + word.copyCount() + " of word " + word.index();
+          return "The " + SemgrexGraphName.BASIC + " and " + name + " graphs have different IndexedWords for " +
+            which + " (" + word.word() + ").  Ssurgeon needs every graph of a sentence " +
+            "to share its words, so that an edit to a word is seen in all of them";
+        }
+      }
+    }
+    return null;
+  }
+
+  /**
+   * Where a word is in the sentence: its index, empty index, and copy count.
+   * toCopyOrEmptyIndex would print a copy of word 2 and the empty word 2.1
+   * the same way, but they are different words.
+   */
+  private static List<Integer> wordPosition(IndexedWord word) {
+    return Arrays.asList(word.index(), word.getEmptyIndex(), word.copyCount());
+  }
+
+  /** A copy of each graph, sharing its words and edges with the original */
+  private static SemgrexGraphs copyGraphs(SemgrexGraphs graphs) {
+    if (graphs.getDefault() == null) {
+      throw new IllegalArgumentException("Ssurgeon edits the " + SemgrexGraphName.BASIC + " graph, but there is none");
+    }
+    Map<SemgrexGraphName, SemanticGraph> copies = new EnumMap<>(SemgrexGraphName.class);
+    for (SemgrexGraphName name : SemgrexGraphName.values()) {
+      SemanticGraph graph = graphs.get(name);
+      if (graph != null) {
+        copies.put(name, new SemanticGraph(graph));
+      }
+    }
+    return new SemgrexGraphs(copies);
+  }
+
+  /**
+   * A description of a word which one graph has and another has not, or null
+   * if every graph has the same words.  Empty words and copies of words are
+   * not counted, as the enhanced graph can have them when the basic graph
+   * cannot.
+   */
+  private static String differentWords(SemgrexGraphs graphs) {
+    Set<IndexedWord> basicWords = plainWords(graphs.getDefault());
+    for (SemgrexGraphName name : SemgrexGraphName.values()) {
+      SemanticGraph other = graphs.get(name);
+      if (name == SemgrexGraphName.BASIC || other == null) {
+        continue;
+      }
+      Set<IndexedWord> otherWords = plainWords(other);
+      if (!basicWords.equals(otherWords)) {
+        for (IndexedWord word : basicWords) {
+          if (!otherWords.contains(word)) {
+            return "The " + SemgrexGraphName.BASIC + " graph has word " + word.toCopyOrEmptyIndex() + " (" + word.word() + ") and the " + name + " graph has not";
+          }
+        }
+        for (IndexedWord word : otherWords) {
+          if (!basicWords.contains(word)) {
+            return "The " + name + " graph has word " + word.toCopyOrEmptyIndex() + " (" + word.word() + ") and the " + SemgrexGraphName.BASIC + " graph has not";
+          }
+        }
+      }
+    }
+    return null;
+  }
+
+  /** The words of a graph, leaving out empty words and copies */
+  private static Set<IndexedWord> plainWords(SemanticGraph graph) {
+    Set<IndexedWord> words = new HashSet<>();
+    for (IndexedWord word : graph.vertexSet()) {
+      if (word.getEmptyIndex() == 0 && word.copyCount() == 0) {
+        words.add(word);
+      }
+    }
+    return words;
+  }
+
+  /**
+   * Returns the pattern which finds the places to edit.
+   *
+   * @return the semgrex pattern
+   */
   public SemgrexPattern getSemgrexPattern() {
     return semgrexPattern;
   }
@@ -240,66 +462,470 @@ public class SsurgeonPattern {
   /* ------
    * XML output and input
    * ------ */
+  /** XML element containing a list of Ssurgeon patterns */
   public static final String ELT_LIST_TAG = "ssurgeon-pattern-list";
+  /** XML element for a pattern's UID */
   public static final String UID_ELEM_TAG = "uid";
+  /** XML element for a pattern's language */
   public static final String LANGUAGE_TAG = "language";
+  /** XML element for a resource, such as a word list, used by predicate tests */
   public static final String RESOURCE_TAG = "resource";
+  /** XML element for a single Ssurgeon pattern */
   public static final String SSURGEON_ELEM_TAG = "ssurgeon-pattern";
+  /** XML element for the semgrex pattern of a Ssurgeon pattern */
   public static final String SEMGREX_ELEM_TAG = "semgrex";
+  /** XML element for the graph a semgrex pattern was derived from */
   public static final String SEMGREX_GRAPH_ELEM_TAG = "semgrex-graph";
+  /** XML element for a pattern's predicate test */
   public static final String PREDICATE_TAG = "predicate";
+  /** XML element for a predicate which requires all of its children to pass */
   public static final String PREDICATE_AND_TAG = "and";
+  /** XML element for a predicate which requires any of its children to pass */
   public static final String PREDICATE_OR_TAG = "or";
+  /** XML element for a predicate which tests a node against a word list */
   public static final String PRED_WORDLIST_TEST_TAG = "wordlist-test";
+  /** XML attribute giving the id of a word list test */
   public static final String PRED_ID_ATTR = "id";
+  /** XML element for a pattern's notes */
   public static final String NOTES_ELEM_TAG = "notes";
+  /** XML element for one edit of a pattern */
   public static final String EDIT_LIST_ELEM_TAG = "edit-list";
-  public static final String EDIT_ELEM_TAG = "edit";
+  /** XML element for a table which remap edits can use, with its name in a {@code name} attribute */
+  public static final String TABLE_TAG = "table";
+  /** XML element for one entry of a table, with {@code key} and {@code value} attributes */
+  public static final String TABLE_ENTRY_TAG = "entry";
+  /** XML attribute giving the name of a table */
+  public static final String TABLE_NAME_ATTR = "name";
+  /** XML attribute giving the key of a table entry */
+  public static final String TABLE_KEY_ATTR = "key";
+  /** XML attribute giving the value of a table entry */
+  public static final String TABLE_VALUE_ATTR = "value";
+  /** XML attribute giving the position of a pattern or edit when writing */
   public static final String ORDINAL_ATTR = "ordinal";
 
+  /**
+   * Returns the edits of this pattern.
+   *
+   * @return the edit script itself, not a copy
+   */
   public List<SsurgeonEdit> getEditScript() {
     return editScript;
   }
 
+  /**
+   * Returns the graph the semgrex pattern was derived from.
+   *
+   * @return the source graph, or null if none was given
+   */
   public SemanticGraph getSemgrexGraph() {
     return semgrexGraph;
   }
 
+  /**
+   * Returns the notes describing this pattern.
+   *
+   * @return the notes
+   */
   public String getNotes() {
     return notes;
   }
 
+  /**
+   * Sets the notes describing this pattern.
+   *
+   * @param notes the notes
+   */
   public void setNotes(String notes) {
     this.notes = notes;
   }
 
+  /**
+   * Returns the identifier of this pattern.
+   *
+   * @return the UID
+   */
   public String getUID() {
     return UID;
   }
 
+  /**
+   * Sets the identifier of this pattern.
+   *
+   * @param uid the UID
+   */
   public void setUID(String uid) {
     UID = uid;
   }
 
+  /**
+   * Returns the language used when parsing relation names in the edits.
+   *
+   * @return the language, which may be null if set to an unknown name
+   */
   public Language getLanguage() {
     return language;
   }
 
+  /**
+   * Sets the language, looked up case insensitively by name.
+   * An unknown name sets the language to null.
+   *
+   * @param language the name of the language
+   */
   public void setLanguage(String language) {
     // might be null if the language doesn't exist
     this.language = Language.valueOfSafe(language);
   }
 
+  private static final String EDIT_FILE = "-editFile";
+  private static final String SEMGREX = "-semgrex";
+  private static final String EDIT = "-edit";
+  private static final String CONLLU_FILE = "-conlluFile";
+  private static final String OUTPUT = "-output";
+  private static final String STDOUT = "-stdout";
+  private static final String LANGUAGE_OPTION = "-language";
+  private static final String DEFAULT_LANGUAGE = "UniversalEnglish";
+
+  /** Flags which take one argument; the rest take everything up to the next flag */
+  private static final Set<String> SINGLE_VALUED =
+    Collections.unmodifiableSet(new HashSet<>(Arrays.asList(EDIT_FILE, SEMGREX, EDIT, OUTPUT, LANGUAGE_OPTION)));
+
+  /** Flags which take no arguments */
+  private static final Set<String> NO_VALUE = Collections.singleton(STDOUT);
+
+  /** Logs the command line arguments {@link #main} accepts. */
+  public static void help() {
+    log.info("Possible arguments for SsurgeonPattern:");
+    log.info(EDIT_FILE + ": a file of Ssurgeon patterns.  May be given more than once; the files are applied in the order given.");
+    log.info("  Blocks of lines are separated by blank lines.  The first line of each block is a semgrex pattern,");
+    log.info("  and each following line is an edit to apply to its matches.  Lines starting with # are comments.");
+    log.info("  This is the same format as the edit files of Stanza's ssurgeon.py.");
+    log.info("  A file starting with < is read as Ssurgeon XML instead.");
+    log.info(SEMGREX + ": a semgrex pattern to use instead of, or after, the edit files");
+    log.info(EDIT + ": an edit to apply to the matches of " + SEMGREX + ".  May be given more than once; the edits are applied in order.");
+    log.info(CONLLU_FILE + ": one or more CoNLL-U files to edit.");
+    log.info("  Each may be a file, a directory, or a pattern such as 'es_gsd-ud-*.conllu'.");
+    log.info("  Files may also be named after the flags, with no flag of their own.");
+    log.info(OUTPUT + ": where to write the edited files.  With one input file, this is the output file,");
+    log.info("  unless it is an existing directory.  Otherwise, it is a directory, and each file is written under its own name.");
+    log.info(STDOUT + ": print the edited files to stdout");
+    log.info("  Without " + OUTPUT + " or " + STDOUT + ", each edited file is written back over its input.");
+    log.info("  A file is only rewritten if the edits changed at least one of its sentences.");
+    log.info(LANGUAGE_OPTION + ": the language used for relation names in the edits.  Default " + DEFAULT_LANGUAGE);
+    log.info();
+    log.info("The semgrex patterns can search the enhanced dependencies as well as the basic, as in >nsubj@enhanced.");
+    log.info("An edit to a named edge changes the graph the edge was found in, and an edit which takes -graph,");
+    log.info("such as addEdge -graph enhanced, changes the graph it names.  Edits which add, remove, or renumber words");
+    log.info("do so in the basic and enhanced dependencies alike, empty words included.");
+    log.info();
+    log.info("For example:");
+    log.info("  java edu.stanford.nlp.semgraph.semgrex.ssurgeon.SsurgeonPattern -editFile update_que_cconj.txt UD_Spanish-GSD");
+    log.info();
+    log.info("Given only an XML pattern file and compact semantic graphs, with no flags, the patterns are printed and");
+    log.info("then applied to each graph, printing all of the results.");
+  }
+
   /**
-   * Simply reads the given Ssurgeon pattern from file (args[0]), parses it, and prints it out.
-   * Use this for debugging the class and patterns. 
+   * Reads the patterns named on the command line: the edit files in the
+   * order given, then the pattern from {@code -semgrex} and {@code -edit}.
    */
-  public static void main(String[] args) {
-    if (args.length == 0) {
-      System.out.println("Usage: SsurgeonPattern FILEPATH [\"COMPACT_SEMANTIC_GRAPH\"], FILEPATH=path to ssurgeon pattern to parse and print., SENTENCE=test sentence (in quotes)");
-      System.exit(-1);
+  private static List<SsurgeonPattern> readPatterns(Map<String, List<String>> argsMap) throws IOException {
+    String language = SemgrexUtils.firstArg(argsMap, LANGUAGE_OPTION, DEFAULT_LANGUAGE);
+    if (Language.valueOfSafe(language) == null) {
+      throw new IllegalArgumentException("Unknown language " + language);
     }
 
+    List<SsurgeonPattern> patterns = new ArrayList<>();
+    for (String editFile : argsMap.getOrDefault(EDIT_FILE, Collections.emptyList())) {
+      String text = IOUtils.slurpFile(editFile, "utf-8");
+      if (text.trim().startsWith("<")) {
+        patterns.addAll(Ssurgeon.inst().readFromString(text));
+      } else {
+        patterns.addAll(Ssurgeon.readFromEditText(text, language));
+      }
+    }
+
+    List<String> semgrex = argsMap.getOrDefault(SEMGREX, Collections.emptyList());
+    List<String> edits = argsMap.getOrDefault(EDIT, Collections.emptyList());
+    if (semgrex.size() > 1) {
+      throw new IllegalArgumentException("Only one " + SEMGREX + " pattern may be given.  Use " + EDIT_FILE + " for more");
+    }
+    if (semgrex.isEmpty() && !edits.isEmpty()) {
+      throw new IllegalArgumentException(EDIT + " was given without a " + SEMGREX + " pattern for it to edit");
+    }
+    if (!semgrex.isEmpty()) {
+      // one block of the edit file format: the semgrex, then each edit on its own line
+      List<String> block = new ArrayList<>();
+      block.add(semgrex.get(0));
+      block.addAll(edits);
+      for (SsurgeonPattern pattern : Ssurgeon.readFromEditText(String.join("\n", block), language)) {
+        pattern.setUID(SEMGREX);
+        patterns.add(pattern);
+      }
+    }
+    return patterns;
+  }
+
+  /** Whether the comment is the {@code # text} comment of a CoNLL-U sentence */
+  private static boolean isTextComment(String comment) {
+    return (comment.startsWith("# text ") || comment.startsWith("#text ") ||
+            comment.startsWith("# text=") || comment.startsWith("#text="));
+  }
+
+  /**
+   * The text of a sentence, rebuilt from the words of its graph.
+   *<br>
+   * A multiword token contributes its own text rather than that of its
+   * words.  Each token is followed by its spaces after, except the last.
+   * Empty nodes and copy nodes are skipped.
+   *
+   * @param graph the graph to read the words from
+   * @return the text, as for a {@code # text} comment
+   */
+  static String sentenceText(SemanticGraph graph) {
+    List<IndexedWord> words = new ArrayList<>();
+    for (IndexedWord word : graph.vertexListSorted()) {
+      if (word.getEmptyIndex() == 0 && word.copyCount() == 0) {
+        words.add(word);
+      }
+    }
+
+    StringBuilder text = new StringBuilder();
+    int i = 0;
+    while (i < words.size()) {
+      IndexedWord word = words.get(i);
+      // the last word of the token, which holds the spaces after it
+      int last = i;
+      String tokenText;
+      IntPair span = word.get(CoreAnnotations.CoNLLUTokenSpanAnnotation.class);
+      Boolean isFirstOfMWT = word.get(CoreAnnotations.IsFirstWordOfMWTAnnotation.class);
+      if (span != null) {
+        tokenText = word.originalText();
+        while (last + 1 < words.size() && words.get(last + 1).index() <= span.getTarget()) {
+          ++last;
+        }
+      } else if (isFirstOfMWT != null && isFirstOfMWT && word.get(CoreAnnotations.MWTTokenTextAnnotation.class) != null) {
+        tokenText = word.get(CoreAnnotations.MWTTokenTextAnnotation.class);
+        while (last + 1 < words.size() && CoNLLUDocumentWriter.isMWTbutNotStart(words.get(last + 1))) {
+          ++last;
+        }
+      } else {
+        tokenText = word.word();
+      }
+      text.append(tokenText);
+      if (last + 1 < words.size()) {
+        // no SpaceAfter information at all is written as a plain space
+        String after = words.get(last).get(CoreAnnotations.AfterAnnotation.class);
+        text.append(after == null ? " " : after);
+      }
+      i = last + 1;
+    }
+    return text.toString();
+  }
+
+  /** The sent_id of a sentence, or else where it starts in its file */
+  private static String describeSentence(List<String> comments, SemanticGraph graph, File file) {
+    for (String comment : comments) {
+      if (comment.startsWith("# sent_id")) {
+        return comment.substring(1).trim() + " of " + file;
+      }
+    }
+    List<IndexedWord> words = graph.vertexListSorted();
+    if (!words.isEmpty() && words.get(0).get(CoreAnnotations.LineNumberAnnotation.class) != null) {
+      return "the sentence at line " + words.get(0).get(CoreAnnotations.LineNumberAnnotation.class) + " of " + file;
+    }
+    return "a sentence of " + file;
+  }
+
+  /**
+   * Applies each pattern in turn to the graphs of one sentence, using
+   * {@link #iterate(SemgrexGraphs)}, then writes the sentence as CoNLL-U.
+   *<br>
+   * If the sentence changed, its {@code # text} comment is rebuilt from the
+   * edited words.  The enhanced dependencies are written as the edits
+   * left them.
+   *
+   * @return the CoNLL-U for the sentence, and whether any pattern changed it
+   */
+  private static Pair<String, Boolean> processSentence(List<SsurgeonPattern> patterns, CoreMap sentence, File file) {
+    SemanticGraph graph = sentence.get(SemanticGraphCoreAnnotations.BasicDependenciesAnnotation.class);
+    SemanticGraph enhanced = sentence.get(SemanticGraphCoreAnnotations.EnhancedDependenciesAnnotation.class);
+    List<String> comments = new ArrayList<>();
+    if (sentence.get(CoreAnnotations.CommentsAnnotation.class) != null) {
+      comments.addAll(sentence.get(CoreAnnotations.CommentsAnnotation.class));
+    }
+
+    SemgrexGraphs graphs = SemgrexGraphs.of(graph, enhanced);
+    boolean changed = false;
+    for (SsurgeonPattern pattern : patterns) {
+      try {
+        Pair<SemgrexGraphs, Boolean> result = pattern.iterate(graphs);
+        graphs = result.first();
+        changed = changed || result.second();
+      } catch (RuntimeException e) {
+        throw new RuntimeException("Ssurgeon pattern " + pattern.getUID() + " failed on " + describeSentence(comments, graphs.getDefault(), file), e);
+      }
+    }
+    graph = graphs.getDefault();
+
+    if (changed) {
+      enhanced = graphs.get(SemgrexGraphName.ENHANCED);
+      String text = sentenceText(graph);
+      for (int i = 0; i < comments.size(); ++i) {
+        if (isTextComment(comments.get(i))) {
+          comments.set(i, "# text = " + text);
+        }
+      }
+    }
+
+    CoNLLUDocumentWriter writer = new CoNLLUDocumentWriter();
+    return new Pair<>(writer.printSemanticGraph(graph, enhanced, false, comments), changed);
+  }
+
+  /**
+   * Where each input file is written: null for {@code -stdout}, the
+   * {@code -output} file or directory, or else the input file itself.
+   */
+  private static List<File> outputFiles(List<File> inputs, String output, boolean toStdout) {
+    List<File> outputs = new ArrayList<>();
+    if (toStdout) {
+      for (int i = 0; i < inputs.size(); ++i) {
+        outputs.add(null);
+      }
+    } else if (output == null) {
+      outputs.addAll(inputs);
+    } else if (inputs.size() == 1 && !new File(output).isDirectory()) {
+      outputs.add(new File(output));
+    } else {
+      File dir = new File(output);
+      if (!dir.isDirectory() && !dir.mkdirs()) {
+        throw new IllegalArgumentException("Could not make the output directory " + dir);
+      }
+      Map<String, File> seen = new HashMap<>();
+      for (File input : inputs) {
+        File previous = seen.put(input.getName(), input);
+        if (previous != null) {
+          throw new IllegalArgumentException("Both " + previous + " and " + input + " would be written to the same file in " + dir);
+        }
+        outputs.add(new File(dir, input.getName()));
+      }
+    }
+    return outputs;
+  }
+
+  /**
+   * Edits CoNLL-U files with Ssurgeon patterns.
+   *<br>
+   * The patterns come from edit files, in the format described in
+   * {@link Ssurgeon#readFromEditText}, or from a single semgrex pattern
+   * and its edits on the command line.  Each pattern is applied in turn
+   * to each sentence, repeating until it no longer matches anything it
+   * changes, as in {@link #iterate(SemgrexGraphs)}.  The
+   * patterns can search the enhanced dependencies of a sentence as well
+   * as the basic, and edits to edges can change either; see {@link #help}.
+   * The edited files are written back
+   * over the originals unless {@code -output} or {@code -stdout} is given.
+   * For example:
+   *<pre>{@code
+   * java edu.stanford.nlp.semgraph.semgrex.ssurgeon.SsurgeonPattern -editFile update_que_cconj.txt UD_Spanish-GSD
+   * java edu.stanford.nlp.semgraph.semgrex.ssurgeon.SsurgeonPattern -semgrex "{}=source >nsubj {} >csubj=bad {}" -edit "relabelNamedEdge -edge bad -reln advcl" -stdout -conlluFile en_pronouns-ud-test.conllu
+   * }</pre>
+   * See {@link #help} for all of the arguments.
+   *<br>
+   * Given no flags at all, the first argument is instead a file of
+   * Ssurgeon XML, and any further arguments are compact semantic graphs.
+   * The patterns are printed, then applied to each graph with
+   * {@link Ssurgeon#exhaustFromPatterns}, printing every graph produced.
+   *
+   * @param args the command line arguments
+   * @throws IOException if a file cannot be read or written
+   */
+  public static void main(String[] args) throws IOException {
+    if (args.length == 0) {
+      help();
+      System.exit(2);
+    }
+    boolean anyFlags = false;
+    for (String arg : args) {
+      if (arg.startsWith("-")) {
+        anyFlags = true;
+        break;
+      }
+    }
+    if (!anyFlags) {
+      printAndExhaust(args);
+      return;
+    }
+
+    Map<String, List<String>> argsMap = SemgrexUtils.parseArgs(args, SINGLE_VALUED, NO_VALUE);
+    for (String flag : argsMap.keySet()) {
+      if (flag != null && !flag.equals(CONLLU_FILE) && !SINGLE_VALUED.contains(flag) && !NO_VALUE.contains(flag)) {
+        help();
+        throw new IllegalArgumentException("Unknown flag " + flag);
+      }
+    }
+
+    List<SsurgeonPattern> patterns = readPatterns(argsMap);
+    if (patterns.isEmpty()) {
+      help();
+      throw new IllegalArgumentException("No Ssurgeon patterns given.  Use " + EDIT_FILE + " or " + SEMGREX);
+    }
+
+    List<String> conlluPaths = new ArrayList<>(argsMap.getOrDefault(CONLLU_FILE, Collections.emptyList()));
+    conlluPaths.addAll(argsMap.getOrDefault(null, Collections.emptyList()));
+    List<File> inputs = SemgrexUtils.expandFiles(conlluPaths, ".conllu");
+    if (inputs.isEmpty()) {
+      throw new IllegalArgumentException("No CoNLL-U files to edit.  Use " + CONLLU_FILE);
+    }
+
+    String output = SemgrexUtils.firstArg(argsMap, OUTPUT, null);
+    boolean toStdout = argsMap.containsKey(STDOUT);
+    if (toStdout && output != null) {
+      throw new IllegalArgumentException("Use only one of " + OUTPUT + " and " + STDOUT);
+    }
+    List<File> outputs = outputFiles(inputs, output, toStdout);
+
+    PrintStream stdout = new PrintStream(new FileOutputStream(FileDescriptor.out), true, "utf-8");
+    CoNLLUReader reader = new CoNLLUReader();
+    for (int i = 0; i < inputs.size(); ++i) {
+      File input = inputs.get(i);
+      File outputFile = outputs.get(i);
+      log.info("Processing " + input + (outputFile == null ? "" : " to " + outputFile));
+
+      StringBuilder result = new StringBuilder();
+      int sentences = 0;
+      int changed = 0;
+      for (Annotation doc : reader.readCoNLLUFile(input.getPath())) {
+        for (CoreMap sentence : doc.get(CoreAnnotations.SentencesAnnotation.class)) {
+          Pair<String, Boolean> processed = processSentence(patterns, sentence, input);
+          result.append(processed.first());
+          ++sentences;
+          if (processed.second()) {
+            ++changed;
+          }
+        }
+      }
+      log.info("  Changed " + changed + " of " + sentences + " sentences");
+
+      if (outputFile == null) {
+        stdout.print(result);
+        stdout.flush();
+      } else if (changed == 0 && outputFile.equals(input)) {
+        // nothing to write back, and leaving the file alone means
+        // nothing can change in it which the edits did not ask for
+        log.info("  Leaving " + input + " as it is");
+      } else {
+        Files.write(outputFile.toPath(), result.toString().getBytes(StandardCharsets.UTF_8));
+      }
+    }
+  }
+
+  /**
+   * Reads the Ssurgeon XML file in {@code args[0]} and prints its patterns,
+   * then applies them to each compact semantic graph in the rest of the
+   * arguments, printing every graph produced.
+   */
+  private static void printAndExhaust(String[] args) {
     File tgtFile = new File(args[0]);
     try {
       Ssurgeon.inst().initLog(new File("./ssurgeon.log"));

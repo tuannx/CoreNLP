@@ -5,6 +5,7 @@ import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import java.util.Set;
@@ -21,6 +22,10 @@ import edu.stanford.nlp.util.Triple;
 import edu.stanford.nlp.util.VariableStrings;
 import edu.stanford.nlp.util.logging.Redwood;
 
+/**
+ * A single node description in a semgrex pattern, such as {@code {word:foo}=a},
+ * together with the relation, and optionally the graph, by which the node is reached.
+ */
 public class NodePattern extends SemgrexPattern  {
 
   /** A logger for this class */
@@ -28,8 +33,11 @@ public class NodePattern extends SemgrexPattern  {
 
   private static final long serialVersionUID = -5981133879119233896L;
 
+  /** The relation by which this node is reached from its parent pattern */
   private final GraphRelation reln;
+  /** The graph the relation is searched in, or null to use the current graph */
   private final SemgrexGraphName graphName;
+  /** Whether the node description is negated, as in {@code !{word:foo}} */
   private final boolean negDesc;
   /**
    *  A list of Attribute - key, case_sensitive_pattern, case_insensitive_pattern, mode
@@ -44,13 +52,30 @@ public class NodePattern extends SemgrexPattern  {
    * and only partial matches are necessary
    */
   private final List<Pair<String, Attribute>> partialAttributes;
+  /** Attributes of Map valued annotations where the map key is a regex or {@code __} */
   private final List<RegexPartialAttribute> regexPartialAttributes;
+  /** Whether the description includes {@code $}, requiring the node to be a root */
   private final boolean isRoot;
+  /** Whether this node was given a name with {@code =name} */
   private final boolean isLink;
+  /** Whether the description includes {@code #}, requiring the node to be the empty word */
   private final boolean isEmpty;
+  /** The name given with {@code =name}, or null */
   private final String name;
+  /** The attribute description, as it would be written in a pattern */
   private final String descString;
 
+  /**
+   * Builds a node pattern from the attributes parsed out of a node description.
+   *
+   * @param r the relation by which this node is reached
+   * @param graphName the graph to search the relation in, or null for the current graph
+   * @param negDesc whether the node description is negated
+   * @param attrs the attributes of the node description
+   * @param isLink whether the node is named
+   * @param name the node's name, or null
+   * @throws SemgrexParseException if a variable group is used with a regex map key
+   */
   public NodePattern(GraphRelation r, SemgrexGraphName graphName, boolean negDesc,
                      NodeAttributes attrs, boolean isLink, String name) {
     this.reln = r;
@@ -101,12 +126,6 @@ public class NodePattern extends SemgrexPattern  {
       String value = entry.third();
       AttributeMode mode = entry.fourth();
       List<Pair<Integer, String>> varGroups = entry.fifth();
-
-      Class<?> clazz = AnnotationLookup.getValueType(AnnotationLookup.toCoreKey(annotation));
-      boolean isMap = clazz != null && Map.class.isAssignableFrom(clazz);
-      if (!isMap) {
-        throw new SemgrexParseException("Cannot process a single key/value from annotation " + annotation + " as it is not a Map"); 
-      }
 
       final Attribute attr;
       if (key.equals("__") || key.matches("/.*/")) {
@@ -290,6 +309,18 @@ public class NodePattern extends SemgrexPattern  {
     return matches;
   }
 
+  /**
+   * Tests whether a node satisfies this node description, taking a negated
+   * description into account.  Relations are not checked.
+   * Strings captured by variable groups are recorded in {@code tempVariableStrings}.
+   *
+   * @param node the node to test
+   * @param sg the graph containing the node, used to check whether the node is a root
+   * @param ignoreCase whether to compare attributes case insensitively
+   * @param variableStrings variable values already bound by the match so far
+   * @param tempVariableStrings where variable values captured by this node are recorded
+   * @return whether the node matches this description
+   */
   @SuppressWarnings("unchecked")
   public boolean nodeAttrMatch(IndexedWord node, final SemanticGraph sg, boolean ignoreCase,
                                VariableStrings variableStrings, VariableStrings tempVariableStrings) {
@@ -381,12 +412,74 @@ public class NodePattern extends SemgrexPattern  {
     return !negDesc;
   }
 
+  /**
+   * Returns whether this description includes {@code $}, meaning the node must be a root.
+   *
+   * @return whether the node is required to be a root
+   */
   public boolean isRoot() {
     return isRoot;
   }
 
+  /**
+   * Returns whether this description includes {@code #}, meaning the node must be the empty word.
+   *
+   * @return whether the node is required to be {@link IndexedWord#NO_WORD}
+   */
   public boolean isNull() {
     return isEmpty;
+  }
+
+  /**
+   * What semgrex calls the CoNLL-U columns which people often write by
+   * their CoNLL-U names, keyed by the lowercase CoNLL-U name, for the
+   * message of an attribute semgrex doesn't know
+   */
+  private static final Map<String, String> CONLLU_TO_SEMGREX = Map.of(
+    "upos", "cpos", "xpos", "tag", "feats", "morphofeatures", "form", "word", "id", "idx");
+
+  /**
+   * The message for a node attribute which names no annotation: which
+   * attribute it is, and what to write instead when it is a CoNLL-U
+   * column name such as upos.
+   *
+   * @param key the attribute
+   * @param semgrex the whole pattern
+   * @return the message
+   */
+  static String unknownAttributeMessage(String key, String semgrex) {
+    StringBuilder message = new StringBuilder("Unknown node attribute ").append(key);
+    message.append(" in semgrex pattern ").append(semgrex).append(".  ");
+    String lower = key.toLowerCase(Locale.ROOT);
+    String semgrexName = CONLLU_TO_SEMGREX.get(lower);
+    if (semgrexName != null) {
+      message.append("Semgrex calls the ").append(lower.toUpperCase(Locale.ROOT)).append(' ').append(semgrexName);
+    } else {
+      message.append("Attributes are names bound in the pattern's Env and the names in ").append(AnnotationLookup.class.getName())
+        .append(", such as word, lemma, cpos (the UPOS), tag (the XPOS), morphofeatures (the FEATS), idx, and ner");
+    }
+    return message.toString();
+  }
+
+  /** The annotations this node looks up a key of, such as morphofeatures in {@code {morphofeatures:{Number:Sing}}} */
+  List<String> mapAnnotations() {
+    List<String> annotations = new ArrayList<>();
+    for (Pair<String, Attribute> partialAttribute : partialAttributes) {
+      annotations.add(partialAttribute.first());
+    }
+    for (RegexPartialAttribute partialAttribute : regexPartialAttributes) {
+      annotations.add(partialAttribute.annotation);
+    }
+    return annotations;
+  }
+
+  /** The names of this node's attributes, such as word or lemma, not counting those of map annotations */
+  List<String> attributeKeys() {
+    List<String> keys = new ArrayList<>();
+    for (Attribute attr : attributes) {
+      keys.add(attr.key);
+    }
+    return keys;
   }
 
   @Override
@@ -404,6 +497,14 @@ public class NodePattern extends SemgrexPattern  {
     return toString(hasPrecedence, true);
   }
 
+  /**
+   * Returns the relation and node description as they would be written in a pattern.
+   * A NodePattern has no children, so both arguments are ignored.
+   *
+   * @param hasPrecedence ignored
+   * @param addChild ignored
+   * @return the pattern string, with a leading space
+   */
   public String toString(boolean hasPrecedence, boolean addChild) {
     StringBuilder sb = new StringBuilder();
     sb.append(' ');
@@ -490,6 +591,11 @@ public class NodePattern extends SemgrexPattern  {
     return Collections.emptyList();
   }
 
+  /**
+   * Returns the name given to this node with {@code =name}.
+   *
+   * @return the node's name, or null if it has none
+   */
   public String getName() {
     return name;
   }
@@ -498,7 +604,7 @@ public class NodePattern extends SemgrexPattern  {
   public SemgrexMatcher matcher(SemgrexGraphs graphs, SemgrexGraphName currentGraph, IndexedWord node,
                                 Map<String, IndexedWord> namesToNodes,
                                 Map<String, String> namesToRelations,
-                                Map<String, SemanticGraphEdge> namesToEdges,
+                                Map<String, MatchedEdge> namesToEdges,
                                 VariableStrings variableStrings,
                                 boolean ignoreCase) {
     // the aligned root starts the search on the other side of the
@@ -559,7 +665,7 @@ public class NodePattern extends SemgrexPattern  {
 
     public NodeMatcher(NodePattern n, SemgrexGraphs graphs, SemgrexGraphName currentGraph,
                        IndexedWord node, Map<String, IndexedWord> namesToNodes, Map<String, String> namesToRelations,
-                       Map<String, SemanticGraphEdge> namesToEdges,
+                       Map<String, MatchedEdge> namesToEdges,
                        VariableStrings variableStrings, boolean ignoreCase) {
       super(graphs, node, namesToNodes, namesToRelations, namesToEdges, variableStrings);
       myNode = n;
@@ -622,9 +728,31 @@ public class NodePattern extends SemgrexPattern  {
         }
 
         if (myNode.reln.getEdgeName() != null) {
-          SemanticGraphEdge foundEdge = namesToEdges.get(myNode.reln.getEdgeName());
+          // an edge named twice must be the same edge both times, in the same graph
+          MatchedEdge foundEdge = namesToEdges.get(myNode.reln.getEdgeName());
           nextMatchEdge = ((GraphRelation.SearchNodeIterator) nodeMatchCandidateIterator).getEdge();
-          if ((foundEdge != null) && (!nextMatchEdge.equals(foundEdge))) {
+          if ((foundEdge != null) && (!foundEdge.isSameEdge(nextMatchEdge, currentGraph))) {
+            nextMatch = nodeMatchCandidateIterator.next();
+            continue;
+          }
+        }
+
+        if (!myNode.reln.varGroups.isEmpty()) {
+          // the relation's regex groups set variables from the relation of
+          // the edge to the candidate, which have to agree with the variables
+          // already set, the same as the groups of the node's own attributes
+          String candidateReln = ((GraphRelation.SearchNodeIterator) nodeMatchCandidateIterator).getReln();
+          List<Pair<String, String>> captures = myNode.reln.captures(candidateReln);
+          boolean agrees = captures != null;
+          if (agrees) {
+            for (Pair<String, String> capture : captures) {
+              if (!checkVarMatch(capture.first(), capture.second(), variableStrings, tempVariableStrings)) {
+                agrees = false;
+                break;
+              }
+            }
+          }
+          if (!agrees) {
             nextMatch = nodeMatchCandidateIterator.next();
             continue;
           }
@@ -662,6 +790,14 @@ public class NodePattern extends SemgrexPattern  {
           boolean found = myNode.nodeAttrMatch(nextMatch,
                                                sg,
                                                ignoreCase, variableStrings, tempVariableStrings);
+          // a name used earlier in the pattern has to be the same node,
+          // which also has to satisfy this description
+          if (found && myNode.name != null) {
+            IndexedWord otherNode = namesToNodes.get(myNode.name);
+            if (otherNode != null && !otherNode.equals(nextMatch)) {
+              found = false;
+            }
+          }
           if (found) {
             // nodeAttrMatch already checks negDesc, so no need to
             // check for that here
@@ -691,7 +827,7 @@ public class NodePattern extends SemgrexPattern  {
         if (myNode.reln.getEdgeName() != null) {
           if (!namesToEdges.containsKey(myNode.reln.getEdgeName()))
             edgeNamedFirst = true;
-          namesToEdges.put(myNode.reln.getEdgeName(), nextMatchEdge);
+          namesToEdges.put(myNode.reln.getEdgeName(), new MatchedEdge(nextMatchEdge, currentGraph));
         }
         commitVariableGroups(tempVariableStrings); // commit my variable groups.
       }
